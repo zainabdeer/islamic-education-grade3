@@ -976,3 +976,17 @@ table.rubric td:first-child{text-align:right;font-weight:800}
 .v-B .c2-kicker{font-weight:800;font-size:clamp(14px,1.8vw,18px)}
 .c2-kicker{padding:11px 20px 7px}
 .v-B .c2-head{padding-top:clamp(44px,10%,78px)}
+@media (max-width:600px){
+  .cover2{aspect-ratio:auto;height:calc(100svh - 175px);min-height:540px}
+  .c2-foot{padding:10px 16px 12px 30px;gap:6px}
+  .v-B .c2-foot{background:linear-gradient(0deg,rgba(255,255,255,.95),rgba(255,255,255,.8) 70%,rgba(255,255,255,0))}
+  .c2-title{font-size:clamp(38px,11vw,54px)}
+  .c2-who b{font-size:14px}.c2-who small{font-size:11px}
+}
+@media (max-width:600px){
+  .cover2{min-height:470px}
+  .c2-grade{white-space:nowrap;font-size:clamp(12px,3.6vw,16px);gap:8px;padding:5px 12px}
+  .c2-head{padding-top:22px!important}
+  .c2-kicker{font-size:13px!important;min-height:28px;padding:9px 14px 5px}
+  .c2-open{padding:9px 18px;font-size:15px}
+}
