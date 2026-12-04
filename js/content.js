@@ -65,19 +65,22 @@ function opener(n) {
 function buildPages() {
   const P = [];
   /* ---------- الغلاف ---------- */
-  P.push({ id: 'cover', title: 'الغلاف', full: true, cls: 'cover-page', render: (el) => {
-    const q = new URLSearchParams(location.search).get('cv');
-    const V = /^[ABC]$/.test(q || '') ? q : COVER_V;
-    const art = pickImg(`img/cover_${V}.webp`, 'img/cover_art.webp');
-    el.innerHTML = `<div class="cover2 v-${V}">
-      ${art ? `<img class="c2-art" src="${art}" alt="رسم الغلاف">` : ''}<div class="c2-shade" aria-hidden="true"></div><div class="c2-spine" aria-hidden="true"></div>
-      <div class="c2-head"><span class="c2-kicker">حقيبةٌ تعليميّة رقميّة تفاعليّة</span>
-        <h1 class="c2-title">التربية الإسلامية</h1>
-        <div class="c2-grade">الصف الثالث الابتدائي<i></i>الفصل الدراسي الأول</div></div>
-      <div class="c2-foot">
-        <div class="c2-who"><span>إعداد الطالبة</span><b>زينب عامر علي البقالي</b><small>الرقم الجامعي: ٢٠٢٢٠٩٦٧٠</small></div>
-        <div class="c2-mid"><button class="btn honey c2-open" onclick="next()">افتح الكتاب <span class="arr">←</span></button><small>كلية محمد جابر الأنصاري للمعلمين • جامعة البحرين</small></div>
-        <div class="c2-who"><span>إشراف</span><b>د. مهند مصطفى</b><small>مقرر TCIS416</small></div></div></div>`;
+  P.push({ id: 'cover', title: 'الغلاف', full: true, cls: 'cover-page hero-page', render: (el) => {
+    el.innerHTML = `<div class="hero">
+      <img class="hero-bg wide" src="img/cover_hero.webp" alt="مريم ويوسف وقَبَس على كتابٍ مفتوح تخرج منه مشاهد الدروس">
+      <img class="hero-bg tall" src="img/cover_B.webp" alt="">
+      <div class="hero-txt">
+        <span class="hero-kicker">حقيبةٌ تعليميّة رقميّة تفاعليّة</span>
+        <h1 class="hero-title">التربية الإسلامية</h1>
+        <div class="hero-grade">الصف الثالث الابتدائي<i></i>الفصل الدراسي الأول</div>
+        <p class="hero-lead">أربعة دروس نتعلّم فيها محبّة رسولنا ﷺ، ونتلو سورة المسد، ونُبحر مع المهاجرين إلى الحبشة، ونتعلّم تقدير الكبير.</p>
+        <button class="btn honey hero-open" onclick="next()">افتح الكتاب <span class="arr">←</span></button>
+      </div>
+      <div class="hero-credits">
+        <div><span>إعداد الطالبة</span><b>زينب عامر علي البقالي</b><small>الرقم الجامعي: ٢٠٢٢٠٩٦٧٠</small></div>
+        <div><span>إشراف</span><b>د. مهند مصطفى</b><small>مقرر TCIS416</small></div>
+        <div><span>كلية محمد جابر الأنصاري للمعلمين</span><b>جامعة البحرين</b><small>الفصل الدراسي الأول</small></div>
+      </div></div>`;
   } });
   /* ---------- الترحيب ---------- */
   P.push({ id: 'welcome', title: 'مرحبًا بك', tip: 'اضغط زرّ الصوت لتسمعني.', pose: 'wave', render: (el) => {
