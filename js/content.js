@@ -1,0 +1,149 @@
+/* الحقيبة الرقمية للتربية الإسلامية — المحتوى والصفحات */
+'use strict';
+
+/* ===== كشّاف المصطلحات ===== */
+const GLOSSARY = [
+  { t: 'الإيمان', d: 'التصديقُ بالقلب، والقولُ باللسان، والعملُ بالجوارح.', l: 'أُحبُّ الرسولَ ﷺ' },
+  { t: 'كمال الإيمان', d: 'أن يكونَ إيمانُ المسلم تامًّا، ومن علاماته أن يكون الرسولُ ﷺ أحبَّ إليه من الناس جميعًا.', l: 'أُحبُّ الرسولَ ﷺ' },
+  { t: 'الصحابة', d: 'مَن لَقُوا النبيَّ ﷺ مؤمنين به، وماتوا على الإسلام، رضي الله عنهم.', l: 'أُحبُّ الرسولَ ﷺ' },
+  { t: 'السُّنّة', d: 'ما ورد عن النبيّ ﷺ من قولٍ أو فعلٍ أو تقرير.', l: 'أُحبُّ الرسولَ ﷺ' },
+  { t: 'الصِّدِّيق', d: 'لقبُ أبي بكرٍ رضي الله عنه؛ لكثرة تصديقه للنبيّ ﷺ.', l: 'أُحبُّ الرسولَ ﷺ' },
+  { t: 'الزهراء', d: 'لقبُ فاطمةَ بنتِ رسول الله ﷺ ورضي الله عنها.', l: 'أُحبُّ الرسولَ ﷺ' },
+  { t: 'يَفْدونه بأرواحهم', d: 'يُقدّمون أنفسَهم لحمايته ﷺ من كلّ أذى.', l: 'أُحبُّ الرسولَ ﷺ' },
+  { t: 'سبب النزول', d: 'الحادثةُ التي نزلت الآياتُ أو السورةُ بسببها.', l: 'سورة المسد' },
+  { t: 'الصَّفا', d: 'جبلٌ صغير قريب من الكعبة في مكة المكرّمة.', l: 'سورة المسد' },
+  { t: 'نذير', d: 'مَن يُحذّر الناسَ من خطرٍ أو عذابٍ قادم.', l: 'سورة المسد' },
+  { t: 'تبّت', d: 'هلكت، أو خسرت.', l: 'سورة المسد' },
+  { t: 'ما أغنى عنه', d: 'ما دفع العذابَ عنه.', l: 'سورة المسد' },
+  { t: 'سيصلى نارًا', d: 'سيدخلها، أو يُقاسي حرّها.', l: 'سورة المسد' },
+  { t: 'جيدها', d: 'عُنُقُها.', l: 'سورة المسد' },
+  { t: 'مسد', d: 'ليف، وهو ممّا يُفتَلُ قويًّا من الحبال.', l: 'سورة المسد' },
+  { t: 'الجِوار', d: 'السَّكَنُ بالقرب من الآخرين، والجارُ هو مَن يسكن بجوارك.', l: 'سورة المسد' },
+  { t: 'الهجرة', d: 'الفِرارُ بالدّين من مكانٍ إلى مكانٍ آخرَ آمن.', l: 'الهجرة إلى الحبشة' },
+  { t: 'الحبشة', d: 'بلادٌ تقع في قارّة أفريقيا، هاجر إليها المسلمون مرتين.', l: 'الهجرة إلى الحبشة' },
+  { t: 'النجاشي', d: 'ملكُ الحبشة الصالح، الذي سمح للمسلمين أن يعيشوا في بلاده بأمنٍ وسلام.', l: 'الهجرة إلى الحبشة' },
+  { t: 'معزَّزين مكرَّمين', d: 'محترَمين، يعيشون في عزّةٍ وكرامة.', l: 'الهجرة إلى الحبشة' },
+  { t: 'الأخلاق الحميدة', d: 'الصفاتُ الحسنةُ في الإنسان، مثل: الصدق والأمانة والرحمة.', l: 'الهجرة إلى الحبشة' },
+  { t: 'الثبات على الحق', d: 'الاستمرارُ على الدين الصحيح وعدمُ تركه مهما اشتدّ الأذى.', l: 'الهجرة إلى الحبشة' },
+  { t: 'تقدير الكبير', d: 'احترامُ مَن هو أكبرُ منّا سِنًّا، ومعاملتُه بأدبٍ ولطف.', l: 'تقدير الكبير' },
+  { t: 'يُوقّر', d: 'يحترمُ ويُعظّمُ ويُقدِّر.', l: 'تقدير الكبير' },
+  { t: 'يبادره بالسلام', d: 'يسبقه بإلقاء السلام عليه.', l: 'تقدير الكبير' },
+  { t: 'المجلس', d: 'المكانُ الذي يجلس فيه الناسُ للحديث واستقبال الضيوف.', l: 'تقدير الكبير' },
+];
+const T = (word, term) => `<span data-term="${term || word}">${word}</span>`;
+const SAW = 'ﷺ';
+
+/* ===== الدروس والأهداف (٣ أهداف لكلّ درس كحدّ أقصى) ===== */
+const LESSONS = {
+  1: { title: 'أُحِبُّ الرسولَ ﷺ', domain: 'المجال الأول: العقيدة', mode: 'أبواب المحبّة: جولة في المسجد النبويّ', ic: 'mosque', img: ['img/l1_cover.webp', 'img/l1_mosque.webp'], first: 'l1-open', tone: 'coral',
+    obj: ['أن يبيّنَ الطالبُ أسبابَ حبّ المسلمين لرسولهم ﷺ، مستدلًّا بالحديث الشريف.', 'أن يتعرّفَ أبرزَ مظاهر حبّ الصحابة رضي الله عنهم للرسول ﷺ.', 'أن يستنتجَ أبرزَ مظاهر حبّ المسلمين للرسول ﷺ، ويختارَ منها ما يطبّقه في حياته.'] },
+  2: { title: 'سُورةُ المَسَد', domain: 'المجال الثاني: السيرة النبوية', mode: 'كتابٌ قصصيّ مصوّر ومِحراب التلاوة', ic: 'quran', img: ['img/l2_cover.webp', 'img/l2_p4.webp'], first: 'l2-open', tone: 'honey',
+    obj: ['أن يوضّحَ الطالبُ سببَ نزول سورة المسد.', 'أن يتلوَ سورةَ المسد تلاوةً صحيحة محاكيًا النموذج، ويحفظَها.', 'أن يبيّنَ معانيَ كلمات السورة، ومعناها الإجمالي.'] },
+  3: { title: 'الهِجْرةُ إلى الحَبَشة', domain: 'المجال الثاني: السيرة النبوية', mode: 'رحلةٌ على الخريطة وجواز سفر المهاجر', ic: 'ship', img: ['img/l3_cover.webp', 'img/l3_st2.webp'], first: 'l3-open', tone: 'sage',
+    obj: ['أن يرتّبَ الطالبُ أحداثَ الهجرة إلى الحبشة ترتيبًا صحيحًا.', 'أن يذكرَ سببَ الهجرة إلى الحبشة، وموقفَ النجاشي من المسلمين.'] },
+  4: { title: 'تقديرُ الكبير', domain: 'المجال الثالث: الأخلاق والتهذيب', mode: 'مسرح الدُّمى', ic: 'theatre', img: ['img/l4_cover.webp', 'img/l4_stage.webp'], first: 'l4-open', tone: 'slate',
+    obj: ['أن يعدّدَ الطالبُ أبرزَ مظاهر تقدير الصغير للكبير.', 'أن يميّزَ التصرّفَ الصحيح من الخاطئ في مواقف التعامل مع الكبير.', 'أن يلتزمَ بتقدير الكبير في حياته اليومية، ويحفظَ الحديث الشريف الدالّ عليه.'] },
+};
+const limg = (n) => pickImg(...LESSONS[n].img);
+function objBlock(n) { return `<ol class="objectives">${LESSONS[n].obj.map((o, i) => `<li class="obj ${Store.d.obj['l' + n + 'o' + (i + 1)] ? 'ok' : ''}" data-obj="l${n}o${i + 1}"><span class="n">${AR(i + 1)}</span><span class="t">${o}</span><span class="done" aria-label="تحقّق"></span></li>`).join('')}</ol>`; }
+function partTitle(icn, t, sub = '') { const i = ic(icn); return `<div class="part-title">${i ? `<span class="ic">${i}</span>` : ''}<div><h2>${t}</h2>${sub ? `<small>${sub}</small>` : ''}</div></div>`; }
+function narr(id, text, extra = '') { return `<div class="narr">${id ? sayBtn(id, 'big') : ''}<div><p class="story-text">${text}</p>${extra}</div></div>`; }
+function objMark(n, k) { return `<div class="obj-mark"><span>الهدف ${AR(k)}</span>${LESSONS[n].obj[k - 1]}</div>`; }
+function opener(n) {
+  return (el) => {
+    const L = LESSONS[n];
+    el.innerHTML = `<div class="chapter tone-${L.tone}">
+      <div class="ch-art">${limg(n) ? `<img src="${limg(n)}" alt="">` : ''}<span class="ch-no"><small>الدرس</small>${AR(n)}</span></div>
+      <div class="ch-text"><span class="chip ${L.tone}">${L.domain}</span><h1>${L.title}</h1><p class="lead">${L.mode}</p>
+        <h3 class="mt">${ic('target')}ماذا سأتعلّم في هذا الدرس؟</h3>${objBlock(n)}
+        <div class="path"><span>بعد كلّ هدف: تقويم تكوينيّ قصير</span><span>في النهاية: تحدٍّ ختاميّ واحد</span><span>ثمّ: نشاطٌ إثرائيّ إبداعيّ</span></div>
+        <div class="row mt"><button class="btn primary" onclick="next()">هيّا نبدأ <span class="arr">←</span></button></div></div></div>`;
+  };
+}
+
+/* ======================================================================= */
+function buildPages() {
+  const P = [];
+  /* ---------- الغلاف ---------- */
+  P.push({ id: 'cover', title: 'الغلاف', full: true, cls: 'cover-page', render: (el) => {
+    const q = new URLSearchParams(location.search).get('cv');
+    const V = /^[ABC]$/.test(q || '') ? q : COVER_V;
+    const art = pickImg(`img/cover_${V}.webp`, 'img/cover_art.webp');
+    el.innerHTML = `<div class="cover2 v-${V}">
+      ${art ? `<img class="c2-art" src="${art}" alt="رسم الغلاف">` : ''}<div class="c2-shade" aria-hidden="true"></div><div class="c2-spine" aria-hidden="true"></div>
+      <div class="c2-head"><span class="c2-kicker">حقيبةٌ تعليميّة رقميّة تفاعليّة</span>
+        <h1 class="c2-title">التربية الإسلامية</h1>
+        <div class="c2-grade">الصف الثالث الابتدائي<i></i>الفصل الدراسي الأول</div></div>
+      <div class="c2-foot">
+        <div class="c2-who"><span>إعداد الطالبة</span><b>زينب عامر علي البقالي</b><small>الرقم الجامعي: ٢٠٢٢٠٩٦٧٠</small></div>
+        <div class="c2-mid"><button class="btn honey c2-open" onclick="next()">افتح الكتاب <span class="arr">←</span></button><small>كلية محمد جابر الأنصاري للمعلمين • جامعة البحرين</small></div>
+        <div class="c2-who"><span>إشراف</span><b>د. مهند مصطفى</b><small>مقرر TCIS416</small></div></div></div>`;
+  } });
+  /* ---------- الترحيب ---------- */
+  P.push({ id: 'welcome', title: 'مرحبًا بك', tip: 'اضغط زرّ الصوت لتسمعني.', pose: 'wave', render: (el) => {
+    const guide = [['sound', 'زرّ الصوت', 'اضغط عليه لتسمع الراوي، واضغط مرّة أخرى لإيقافه.'], ['correct', 'تحقّق من إجابتي', 'بعد كلّ نشاط اضغط <b>تحقّق</b> لتعرف إجابتك ولماذا هي صحيحة.'], ['star', 'النجوم', 'تحصل على نجمة عن كلّ نشاط تُنجزه إنجازًا صحيحًا.'], ['glossary', 'الكلمات الملوّنة', 'الكلمة التي تحتها خطّ منقّط اضغط عليها لتعرف معناها.'], ['toc', 'التنقّل', 'زرّا <b>التالي</b> و<b>السابق</b> يقلّبان صفحات الكتاب، و<b>الفهرس</b> في الأعلى.'], ['hint', 'المساعدة', 'إذا احتجت إلى تلميح اضغط <b>مساعدة</b>، ويمكنك المحاولة أكثر من مرّة.']];
+    el.innerHTML = `<div class="welcome"><div class="wl-lantern"><img src="${LANTERN('wave')}" alt="قَبَس"></div>
+      <div><h1>أهلًا بك يا صديقي</h1>
+      ${narr('a_welcome', 'أنا <b>قَبَس</b>، الفانوس الصغير، وسأرافقك مع <b>مريم</b> و<b>يوسف</b> في رحلةٍ جميلة، نتعلّم فيها محبّةَ رسولِنا محمّدٍ ﷺ، ونسمع قصصًا من سيرته، ونتخلّق بأخلاقه.')}
+      <div class="kids">${has('img/maryam.png') ? '<img src="img/maryam.png" alt="مريم">' : ''}${has('img/yousef.png') ? '<img src="img/yousef.png" alt="يوسف">' : ''}</div></div></div>
+      <h3 class="mt2">كيف أستخدم الكتاب؟</h3>
+      <div class="guide">${guide.map(([i, t, d]) => `<div class="g-card">${ic(i, 'g-ic')}<b>${t}</b><p>${d}</p></div>`).join('')}</div>`;
+  } });
+  /* ---------- الفهرس ---------- */
+  P.push({ id: 'toc', title: 'فهرس الدروس', tip: 'اختر الدرس الذي تريد أن تبدأ به.', pose: 'point', render: (el) => {
+    const prog = (n) => { const ids = ACT_IDS[n]; const d = ids.filter(i => Store.d.stars[i]).length; return Math.round(100 * d / ids.length); };
+    el.innerHTML = `<div class="section-head"><h1>فهرس الدروس</h1><span class="chip">٤ دروس • ٣ مجالات</span></div>
+      <p class="lead">اضغط على أيّ درس للانتقال إليه. يمتلئ الشريط كلّما أنجزتَ أنشطة الدرس.</p>
+      <div class="toc-grid">${[1, 2, 3, 4].map(n => { const L = LESSONS[n]; return `
+        <button class="toc-card tone-${L.tone}" onclick="go('${L.first}')"><div class="ph" ${limg(n) ? `style="background-image:url('${limg(n)}')"` : ''}><span class="num">${AR(n)}</span></div>
+          <div class="body"><span class="chip ${L.tone}">${L.domain}</span><h3>${L.title}</h3><div class="mode">${L.mode}</div>
+          <div class="prog" aria-label="نسبة الإنجاز"><i style="width:${prog(n)}%"></i></div></div></button>`; }).join('')}</div>
+      <div class="toc-extra"><button class="btn ghost" onclick="go('finale')">${ic('medal')}الخاتمة وشهادة الإتمام</button><button class="btn ghost" onclick="go('glossary')">${ic('glossary')}كشّاف المصطلحات</button><button class="btn ghost" onclick="go('refs')">${ic('toc')}المصادر والمراجع</button></div>`;
+  } });
+
+  L1(P); L2(P); L3(P); L4(P);
+
+  /* ---------- الخاتمة ---------- */
+  P.push({ id: 'finale', title: 'الخاتمة', tip: 'اكتب اسمك لتحصل على شهادتك.', pose: 'cheer', render: (el) => {
+    const s = totalStars();
+    el.innerHTML = `<h1>ختامُ الرحلة: ماذا تعلّمتُ؟</h1>
+      <div class="sum-grid mt">
+        <div class="sum-card tone-coral">${ic('heart')}<h3>أُحبُّ الرسولَ ${SAW}</h3><p>حبُّ الرسول ${SAW} واجبٌ ومن كمال الإيمان، وأعبّر عنه بالصلاة عليه، واتّباع سنّته، والاقتداء بأخلاقه.</p></div>
+        <div class="sum-card tone-honey">${ic('quran')}<h3>سورة المسد</h3><p>نزلت في أبي لهب الذي آذى النبيَّ ${SAW}، فصبر النبيّ ${SAW}، وكانت عاقبةُ المعادي الخسارةَ والنار.</p></div>
+        <div class="sum-card tone-sage">${ic('ship')}<h3>الهجرة إلى الحبشة</h3><p>هاجر المسلمون مرّتين فرارًا بدينهم، فأكرمهم النجاشيّ لحسن أخلاقهم، وتعلّمنا الصبر والثبات على الحقّ.</p></div>
+        <div class="sum-card tone-slate">${ic('theatre')}<h3>تقدير الكبير</h3><p>أبادر الكبيرَ بالسلام، وأدعوه بأحبّ الأسماء، ولا أرفع صوتي عليه، وأقوم ليجلس، وأستمع إليه.</p></div></div>
+      <div class="cert mt2"><div class="cert-seal">${ic('medal')}</div><h2>شهادة إتمام الحقيبة</h2>
+        <p>تُمنح هذه الشهادة للطالب / الطالبة</p><input id="certName" placeholder="اكتب اسمك هنا" value="${Store.d.name || ''}">
+        <p class="mt">لإتمامه دروسَ التربية الإسلامية للصفّ الثالث (الفصل الأول)، وجمعه <b id="certStars">${AR(s)}</b> نجمة.</p>
+        <p class="cert-h">قال رسول الله ${SAW}: ليس منّا مَن لم يرحمْ صغيرَنا ويُوقّرْ كبيرَنا.</p>
+        <div class="row" style="justify-content:center"><button class="btn honey" onclick="window.print()">${ic('print')}اطبع الشهادة</button><button class="btn ghost" onclick="go('toc')">العودة إلى الفهرس</button></div></div>`;
+    const inp = $('#certName', el); inp.oninput = () => { Store.d.name = inp.value; Store.save(); };
+    if (s >= 10) setTimeout(confetti, 700);
+  } });
+  /* ---------- الكشّاف ---------- */
+  P.push({ id: 'glossary', title: 'كشّاف المصطلحات', render: (el) => {
+    el.innerHTML = `<h1>كشّاف المصطلحات</h1><p class="lead">أهمّ المصطلحات الواردة في الحقيبة مرتّبةً حسب الدروس، مع تعريفٍ موجز لكلٍّ منها.</p>
+      <input class="gloss-search" placeholder="ابحث عن مصطلح…" aria-label="ابحث عن مصطلح"><div class="gloss"></div>`;
+    const box = $('.gloss', el); const draw = (q = '') => { box.innerHTML = GLOSSARY.filter(g => !q || g.t.includes(q) || g.d.includes(q)).map(g => `<div class="gl"><b>${g.t}</b>${g.d}<small>درس: ${g.l}</small></div>`).join('') || '<p>لا توجد نتائج.</p>'; };
+    draw(); $('.gloss-search', el).oninput = (e) => draw(e.target.value.trim());
+  } });
+  /* ---------- المصادر ---------- */
+  P.push({ id: 'refs', title: 'المصادر والمراجع', render: (el) => {
+    el.innerHTML = `<h1>المصادر والمراجع</h1><p class="lead">وُثّقت المراجع وفق نظام APA (الإصدار السابع)، ورُتّبت هجائيًّا.</p><div class="card"><ol class="refs apa">
+      <li>القرآن الكريم. رواية حفص عن عاصم.</li>
+      <li>ابن كثير، إ. ع. (١٩٩٩). <i>تفسير القرآن العظيم</i> (س. م. سلامة، محقّق؛ ط. ٢). دار طيبة.</li>
+      <li>ابن هشام، ع. م. (١٩٥٥). <i>السيرة النبوية</i> (م. السقا، إ. الأبياري، وع. شلبي، محقّقون؛ ط. ٢). شركة مكتبة ومطبعة مصطفى البابي الحلبي.</li>
+      <li>الألباني، م. ن. (١٩٩٥). <i>سلسلة الأحاديث الصحيحة وشيء من فقهها وفوائدها</i>. مكتبة المعارف.</li>
+      <li>البخاري، م. إ. (١٤٢٢هـ). <i>صحيح البخاري</i> (م. ز. الناصر، محقّق). دار طوق النجاة.</li>
+      <li>الترمذي، م. ع. (١٩٧٥). <i>سنن الترمذي</i> (أ. م. شاكر وآخرون، محقّقون؛ ط. ٢). شركة مكتبة ومطبعة مصطفى البابي الحلبي.</li>
+      <li>الدوسري، ي. [القرآن الكريم]. (٢٠٢٥، ٨ أكتوبر). <i>وأنذر عشيرتك الأقربين، واخفض جناحك لمن اتبعك من المؤمنين</i> [فيديو]. يوتيوب. <span class="url">https://youtu.be/X1wEooPHgeg</span></li>
+      <li>الكردي، ب. ق. [Peshawa Qadir Al-Kurdi]. (٢٠٢٢، ٣ أبريل). <i>سورة المسد كاملة</i> [فيديو]. يوتيوب. <span class="url">https://youtu.be/S2-vPCPeirg</span></li>
+      <li>وزارة التربية والتعليم. (٢٠١٥). <i>التربية الإسلامية: الصف الثالث الابتدائي، الجزء الأول</i> (ط. ١). مملكة البحرين.</li>
+      <li>ElevenLabs. (٢٠٢٦). <i>ElevenLabs</i> [أداة ذكاء اصطناعي لتحويل النصّ إلى كلام]. <span class="url">https://elevenlabs.io</span></li>
+      <li>Google. (٢٠٢٦). <i>Gemini</i> [نموذج ذكاء اصطناعي توليدي]. <span class="url">https://gemini.google.com</span></li></ol></div>
+      <div class="card mt tint-honey"><h3>بيان الاستعانة بالذكاء الاصطناعي</h3><p>تمّت الاستعانة بالذكاء الاصطناعي في توليد الصور والأصوات في هذه الحقيبة: الرسوم التوضيحية والأيقونات ووضعيّات دمى المسرح مولَّدة بأداة Gemini، مع الالتزام بعدم تجسيد النبيّ ${SAW} بأيّ صورة أو هيئة. وصوت الراوي والشخصيات، ونطق كلمتَي <span class="q-inline">وَتَبَّ</span> و<span class="q-inline">وَٱمْرَأَتُهُۥ</span> في نشاط التكرار، مولَّدة بأداة ElevenLabs. أمّا تلاوة سورة المسد (ومنها كلمة <span class="q-inline">جِيدِهَا</span> في نشاط التكرار) وآية <span class="q-inline">﴿وَأَنذِرْ عَشِيرَتَكَ ٱلْأَقْرَبِينَ﴾</span> فبصوت القارئين الموثَّقين أعلاه.</p></div>`;
+  } });
+  return P;
+}
+const COVER_V = 'B'; /* تصميم الغلاف المختار */
+const ACT_IDS = { 1: ['l1f1', 'l1f2', 'l1f3', 'l1color', 'l1s', 'l1e'], 2: ['l2f1', 'l2f2', 'l2f3', 'l2s', 'l2e'], 3: ['l3f1', 'l3f2', 'l3s', 'l3e'], 4: ['l4f1', 'l4f2', 'l4f3', 'l4s', 'l4e'] };
