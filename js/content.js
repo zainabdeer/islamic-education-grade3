@@ -74,7 +74,7 @@ function buildPages() {
         <h1 class="hero-title">التربية الإسلامية</h1>
         <div class="hero-grade">الصف الثالث الابتدائي<i></i>الفصل الدراسي الأول</div>
         <p class="hero-lead">أربعة دروس نتعلّم فيها محبّة رسولنا ﷺ، ونتلو سورة المسد، ونُبحر مع المهاجرين إلى الحبشة، ونتعلّم تقدير الكبير.</p>
-        <button class="btn honey hero-open" onclick="next()">افتح الكتاب <span class="arr">←</span></button>
+        <button class="btn honey hero-open" onclick="next()">افتح الموقع <span class="arr">←</span></button>
       </div>
       <div class="hero-credits">
         <div><span>إعداد الطالبة</span><b>زينب عامر علي البقالي</b><small>الرقم الجامعي: ٢٠٢٢٠٩٦٧٠</small></div>
@@ -83,7 +83,7 @@ function buildPages() {
       </div></div>`;
   } });
   /* ---------- الترحيب ---------- */
-  P.push({ id: 'welcome', title: 'مرحبًا بك', tip: 'اضغط زرّ الصوت لتسمعني.', pose: 'wave', render: (el) => {
+  P.push({ id: 'welcome', title: 'مرحبًا بك', tip: 'اضغط زرّ الصوت لتسمعني، ثم اقرأ كيف تستخدم الموقع واضغط «التالي».', pose: 'wave', render: (el) => {
     /* كلّ تعليمة: شكل الزرّ كما يظهر في الموقع + ماذا يفعل */
     const guide = [
       [`<span class="say">${ic('sound') || '<i class="bars"><b></b><b></b><b></b></i>'}</span>`, 'أستمع', 'أضغط زرّ الصوت لأسمع الراوي، وأضغطه مرّة أخرى لأوقفه.'],

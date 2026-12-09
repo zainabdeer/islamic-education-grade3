@@ -32,10 +32,10 @@ const VOCAB = [
 ];
 
 function L2(P) {
-  P.push({ id: 'l2-open', les: 2, section: 'الدرس ٢', title: 'سورة المسد', tip: 'سنقرأ معًا كتابًا مصوّرًا عن سورة المسد.', pose: 'read', render: opener(2) });
+  P.push({ id: 'l2-open', les: 2, section: 'الدرس ٢', title: 'سورة المسد', tip: 'سنقرأ معًا كتابًا مصوّرًا عن سورة المسد. اضغط «هيّا نبدأ».', pose: 'read', render: opener(2) });
 
   /* ---------- الكتاب القصصي ---------- */
-  P.push({ id: 'l2-story', les: 2, section: 'الدرس ٢', title: 'الكتاب القصصي', tip: 'استمع إلى الراوي، ثم اقلب الصفحة.', pose: 'read', render: (el) => {
+  P.push({ id: 'l2-story', les: 2, section: 'الدرس ٢', title: 'الكتاب القصصي', tip: 'شاهد الكتاب ينفتح، واستمع إلى الراوي، ثم اضغط «اقلب الصفحة».', pose: 'read', render: (el) => {
     el.innerHTML = `${partTitle('quran', 'قصّةُ نزول سورة المسد', 'الهدف الأول: سبب النزول')}
       <div class="sbook-stage"><div class="sbook" dir="rtl"><div class="spread"><div class="pg pr"></div><div class="pg pl"></div><div class="spine"></div></div></div>
         <div class="sb-nav"><button class="btn ghost small sb-prev">الصفحة السابقة</button><span class="sb-no"></span><button class="btn primary sb-next">اقلب الصفحة <span class="arr">←</span></button></div></div>
@@ -53,7 +53,7 @@ function L2(P) {
       termify(book);
       const s = STORY[k];
       const sp = $('.sura-play', pl); if (sp) sp.onclick = () => { const btn = sp; if (!Audio2.el.paused && Audio2.btn === btn) { Audio2.stop(); return; } const ay = $$('.aya', pl); const tick = setInterval(() => { const t = Audio2.el.currentTime; ay.forEach((a, j) => a.classList.toggle('now', t >= SURA.t[j + 1][0] && t < SURA.t[j + 1][1])); }, 150); Audio2.play('audio/masad.mp3', { btn, start: 0, onend: () => { clearInterval(tick); ay.forEach(a => a.classList.remove('now')); } }); };
-      if (s.thorns) { const layer = $('.thorn-layer', pr); const pos = [[18, 72], [32, 84], [47, 76], [62, 86], [76, 74], [40, 90]]; let left = pos.length; const cnt = h(`<span class="thorn-count">الأشواك: <b>${AR(left)}</b></span>`); layer.append(cnt);
+      if (s.thorns) { Qabas.say('ساعد النبيّ ﷺ: اضغط على الأشواك لتُبعدها عن الباب.', 'point', 7000); const layer = $('.thorn-layer', pr); const pos = [[18, 72], [32, 84], [47, 76], [62, 86], [76, 74], [40, 90]]; let left = pos.length; const cnt = h(`<span class="thorn-count">الأشواك: <b>${AR(left)}</b></span>`); layer.append(cnt);
         pos.forEach(([x, y], j) => { const th = h(`<img class="thorn" src="${pickImg('img/l2_thorn.png', 'img/thorn.svg')}" alt="شوك" style="left:${x}%;top:${y}%;--r:${j * 47 - 60}deg">`); th.onclick = () => { th.classList.add('gone'); left--; $('b', cnt).textContent = AR(left); if (!left) { cnt.textContent = 'الباب نظيف'; Qabas.say('كان النبيّ ﷺ يصبر على أذى جاره ويُبعد الشوك عن بابه.', 'talk', 6000); } }; layer.append(th); }); }
       $('.sb-prev', el).disabled = k === 0; $('.sb-no', el).textContent = k ? `الصفحة ${AR(k)} من ${AR(STORY.length - 1)}` : 'الغلاف';
       $('.sb-next', el).innerHTML = k === STORY.length - 1 ? 'أنهيت القصّة <span class="arr">←</span>' : 'اقلب الصفحة <span class="arr">←</span>';

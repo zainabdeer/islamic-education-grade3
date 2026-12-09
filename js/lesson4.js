@@ -55,9 +55,9 @@ function setPose(p, who, pose, flip) {
 function chairEl() { const c = pickImg('img/pp/chair.webp'); return h(`<div class="prop chair">${c ? `<img src="${c}" alt="كرسي">` : '<i class="css-chair"><b></b><s></s><u></u></i>'}</div>`); }
 
 function L4(P) {
-  P.push({ id: 'l4-open', les: 4, section: 'الدرس ٤', title: 'تقدير الكبير', tip: 'المسرح جاهز، استعدّ للعرض.', pose: 'point', render: opener(4) });
+  P.push({ id: 'l4-open', les: 4, section: 'الدرس ٤', title: 'تقدير الكبير', tip: 'المسرح جاهز! اضغط «هيّا نبدأ».', pose: 'point', render: opener(4) });
 
-  P.push({ id: 'l4-theatre', les: 4, section: 'الدرس ٤', title: 'مسرح الدُّمى', tip: 'شاهد المسرحية جيّدًا، فسأسألك عن تصرّفات حَمَد.', pose: 'point', render: (el) => {
+  P.push({ id: 'l4-theatre', les: 4, section: 'الدرس ٤', title: 'مسرح الدُّمى', tip: 'اضغط «ابدأ العرض»، وشاهد المسرحية جيّدًا، فسأسألك عن تصرّفات حَمَد.', pose: 'point', render: (el) => {
     el.innerHTML = `${partTitle('theatre', 'مسرحُ الدُّمى: حَمَد والجدّ', 'شاهد، ولاحظ، وفكّر: كيف نُقدّر الكبير؟')}
       ${stageHTML(`<div class="speech" aria-live="polite"></div><span class="act-label"></span><div class="curtain l"></div><div class="curtain r"></div><div class="th-start"><button class="btn honey">ابدأ العرض</button></div>`)}
       <div class="th-ctrl"><button class="btn ghost small" id="rep">أعِد الفصل</button><button class="btn ghost small" id="skip">الجملة التالية</button><span class="acts-dots">${ACTS.map((a, i) => `<i data-i="${i}"></i>`).join('')}</span></div>

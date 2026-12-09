@@ -15,10 +15,10 @@ const SAHABA = [
   { t: 'يَفْدونه بأرواحهم', d: 'يحمونه من كلّ أذى ولو بأنفسهم.', img: 'img/l1_love5.webp' },
 ];
 function L1(P) {
-  P.push({ id: 'l1-open', les: 1, section: 'الدرس ١', title: 'أُحِبُّ الرسولَ ﷺ', tip: 'سنزور المسجد النبويّ ونفتح أبوابه معًا.', pose: 'point', render: opener(1) });
+  P.push({ id: 'l1-open', les: 1, section: 'الدرس ١', title: 'أُحِبُّ الرسولَ ﷺ', tip: 'سنزور المسجد النبويّ ونفتح أبوابه معًا. اضغط «هيّا نبدأ».', pose: 'point', render: opener(1) });
 
   /* ---------- الأبواب الثلاثة ---------- */
-  P.push({ id: 'l1-gates', les: 1, section: 'الدرس ١', title: 'أبواب المحبّة', tip: 'اضغط الباب المضيء لتدخل منه.', pose: 'point', render: (el) => {
+  P.push({ id: 'l1-gates', les: 1, section: 'الدرس ١', title: 'أبواب المحبّة', tip: 'اضغط الباب الذي يلمع لتدخل منه.', pose: 'point', render: (el) => {
     el.innerHTML = `${partTitle('mosque', 'أبوابُ المحبّة', 'خلف كلّ بابٍ من أبواب المسجد النبويّ كنزٌ من محبّة رسول الله ﷺ')}
       ${narr('l1_intro', 'مرحبًا بكم عند المسجد النبويّ الشريف في المدينة المنوّرة. أمامنا ثلاثةُ أبواب، وخلف كلّ بابٍ كنزٌ من محبّة رسول الله ﷺ. اضغط على الباب الأول لنبدأ.')}
       <div class="gates-view mt ${has(MOSQUE) ? 'has-mosque' : ''}">${has(MOSQUE) ? mosqueHTML() : `<div class="gate-wall">${GATES.map(g => gateHTML(g)).join('')}</div>`}</div>
@@ -91,7 +91,7 @@ function L1(P) {
   }
   function room2(r, after) {
     r.innerHTML = `${narr('l1_d2', `كان ${T('الصحابة')} رضي الله عنهم يحبّون رسولَ الله ${SAW} حبًّا عظيمًا. اضغط على كلّ بطاقة لتكتشف مظهرًا من مظاهر حبّهم.`)}
-      <div class="love-cards mt">${SAHABA.map((s, i) => `<button class="love-card" data-i="${i}"><span class="lc-art">${has(s.img) ? `<img src="${s.img}" alt="">` : ''}<span class="lc-no">${AR(i + 1)}</span></span><span class="lc-tx"><b>${s.t.replace('يَفْدونه بأرواحهم', T('يَفْدونه بأرواحهم'))}</b><small>${s.d}</small></span></button>`).join('')}</div>
+      <div class="love-cards mt" data-guide="اضغط كلّ بطاقة لتكتشف كيف أحبّ الصحابةُ رسولَ الله ﷺ.">${SAHABA.map((s, i) => `<button class="love-card" data-i="${i}"><span class="lc-art">${has(s.img) ? `<img src="${s.img}" alt="">` : ''}<span class="lc-no">${AR(i + 1)}</span></span><span class="lc-tx"><b>${s.t.replace('يَفْدونه بأرواحهم', T('يَفْدونه بأرواحهم'))}</b><small>${s.d}</small></span></button>`).join('')}</div>
       <p class="center mt lit-count"><b>اكتشفتَ <span>٠</span> من ٥</b></p><div class="hold"></div>`;
     termify(r);
     let n = 0; const holder = $('.hold', r);
@@ -111,7 +111,7 @@ function L1(P) {
   function hushVoice(card) {
     if (card.parentElement.parentElement.querySelector('.hush')) return;
     const kid = pickImg('img/yousef.png');
-    const w = h(`<div class="hush mt" role="group" aria-label="جرّب خفض الصوت">
+    const w = h(`<div class="hush mt" role="group" aria-label="جرّب خفض الصوت" data-guide="اسحب الدائرة نحو «صوتٌ هادئ» حتى يصير كلام يوسف هادئًا.">
       <div class="hush-hd"><b>جرّب مع يوسف:</b> كان الصحابة يخفضون أصواتهم أدبًا. أنزِل مؤشّر الصوت حتى يصير كلام يوسف هادئًا.</div>
       <div class="hush-row">${kid ? `<img class="hush-kid" src="${kid}" alt="يوسف">` : ''}<div class="hush-bubble"><span>السلامُ عليكم ورحمةُ الله</span></div></div>
       <label class="hush-ctl"><span>صوتٌ مرتفع</span><input type="range" min="0" max="100" value="100" aria-label="مستوى الصوت"><span>صوتٌ هادئ</span></label></div>`);
@@ -124,7 +124,7 @@ function L1(P) {
   function room3(r, after) {
     const my = [['أُصلّي وأُسلّم عليه كثيرًا', 'img/l1_my1.webp'], ['أتّبعه في عبادته', 'img/l1_my2.webp'], ['أُقلّده في أخلاقه', 'img/l1_my3.webp'], [`أستمع لسيرته ${SAW}`, 'img/l1_my4.webp'], [`أحبّ ${T('السُّنّة')} وأعمل بها`, 'img/l1_my5.webp']];
     r.innerHTML = `${narr('l1_d3', `وأنا أيضًا أحبّ رسولي محمّدًا ${SAW}. فكيف أُعبّر عن حبّي له؟`)}
-      <div class="lanterns mt"><div class="ln-hd"><b>أُصلّي على النبيّ ${SAW} فتضيء قناديل المسجد</b><small>اضغط الزرّ، وقُلها بلسانك في كلّ مرّة.</small></div>
+      <div class="lanterns mt" data-guide="اضغط الزرّ الذهبيّ وقُل: اللهمّ صلِّ على محمّد، فيضيء قنديل."><div class="ln-hd"><b>أُصلّي على النبيّ ${SAW} فتضيء قناديل المسجد</b><small>اضغط الزرّ، وقُلها بلسانك في كلّ مرّة.</small></div>
         <div class="ln-row" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<span class="ln" style="--i:${i}"><i class="ln-chain"></i><svg viewBox="0 0 40 70"><path class="ln-cap" d="M14 6h12l-2 6H16z"/><path class="ln-body" d="M10 14h20l4 10-4 30H10L6 24z"/><path class="ln-glass" d="M12 18h16l3 8-3 24H12l-3-24z"/><ellipse class="ln-flame" cx="20" cy="38" rx="4" ry="7"/><path class="ln-cap" d="M12 54h16l-3 6H15z"/></svg></span>`).join('')}</div>
         <div class="center"><button class="btn honey ln-btn">اللهمّ صلِّ وسلِّم على نبيّنا محمّد</button><span class="ln-count">٠ / ٥</span></div></div>
       <div class="grid2 mt"><div class="card tint-honey"><h3>من مظاهر حبّي لرسولي ${SAW}</h3><ul class="my-list">${my.map(([t, im]) => `<li>${has(im) ? `<img src="${im}" alt="">` : '<i></i>'}<span>${t}</span></li>`).join('')}</ul></div>

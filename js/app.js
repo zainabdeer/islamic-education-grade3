@@ -186,7 +186,7 @@ const Qabas = {
   },
   pose(p) { const src = LANTERN(p === 'idle' ? 'point' : p); const img = $('img', this.el); if (img.getAttribute('src') !== src) img.src = src; this.el.dataset.pose = p; },
   say(msg, pose = 'talk', ms = 4600) {
-    $('.bubble span', this.el).textContent = msg; this.pose(pose); this.el.classList.add('talk');
+    this._at = Date.now(); $('.bubble span', this.el).textContent = msg; this.pose(pose); this.el.classList.add('talk');
     clearTimeout(this._t); this._t = setTimeout(() => { this.el.classList.remove('talk'); this.pose('idle'); }, ms);
   }
 };
@@ -196,6 +196,25 @@ function award(id, n = 1) { if (!Store.d.stars[id]) { Store.d.stars[id] = n; Sto
 function totalStars() { return Object.values(Store.d.stars).reduce((a, b) => a + b, 0); }
 function updateStars(bump) { const s = $('#starCount'); if (!s) return; s.textContent = AR(totalStars()); if (bump) { const p = s.closest('.stars-pill'); p.classList.remove('bump'); void p.offsetWidth; p.classList.add('bump'); } }
 function objDone(key) { if (!Store.d.obj[key]) { Store.d.obj[key] = 1; Store.save(); } $$(`[data-obj="${key}"]`).forEach(o => o.classList.add('ok')); }
+
+/* ===== قَبَس يشرح المطلوب: كلّ عنصر فيه data-guide يقول قَبَس تعليمته أوّل ما يظهر على الشاشة ===== */
+const Guide = {
+  io: null, done: new WeakSet(), after: 0,
+  init() {
+    if (!('IntersectionObserver' in window)) return;
+    this.io = new IntersectionObserver((es) => es.forEach(e => { if (e.isIntersecting) this.hit(e.target); }), { threshold: .45 });
+    const scan = () => $$('[data-guide]').forEach(el => { if (!el._g) { el._g = 1; this.io.observe(el); } });
+    new MutationObserver(scan).observe(document.body, { childList: true, subtree: true }); scan();
+  },
+  visible(el) { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight * .8 && r.bottom > innerHeight * .2; },
+  hit(el) {
+    if (this.done.has(el) || el.classList.contains('was-done') || !this.visible(el)) return;
+    /* لا نقاطع قَبَس إن كان يتكلّم الآن: ننتظر حتى ينهي جملته */
+    const wait = Math.max(Qabas._at ? 3800 - (Date.now() - Qabas._at) : 0, (this.after || 0) - Date.now());
+    if (wait > 0) { clearTimeout(el._gt); el._gt = setTimeout(() => this.hit(el), wait + 50); return; }
+    this.done.add(el); this.io.unobserve(el); Qabas.say(el.dataset.guide, 'point', 7000);
+  },
+};
 
 /* ===== الكشاف (المصطلحات) ===== */
 function termify(root) { $$('[data-term]', root).forEach(el => { el.classList.add('term'); el.setAttribute('tabindex', '0'); }); }
@@ -265,7 +284,7 @@ const res = (got, total) => ({ ok: got === total, got, total });
 
 function Activity(cfg, bodyEl, api) {
   const [kname, kcls] = KIND[cfg.kind || 'formative'];
-  const box = h(`<section class="activity ${cfg.kind || 'formative'}" id="${cfg.id}" data-state="answering">
+  const box = h(`<section class="activity ${cfg.kind || 'formative'}" id="${cfg.id}" data-state="answering" ${cfg.how ? `data-guide="${cfg.how}"` : ''}>
     <div class="act-head"><span class="chip ${kcls}">${kname}${cfg.obj ? ' • الهدف ' + AR(cfg.obj) : ''}</span>${cfg.tag ? `<span class="chip slate">${cfg.tag}</span>` : ''}<span class="act-star" aria-hidden="true">${ic('star')}</span></div>
     <div class="act-q">${cfg.q}</div>${cfg.sub ? `<p class="act-sub">${cfg.sub}</p>` : ''}<div class="act-body"></div>
     ${cfg.hint ? `<div class="hint">${cfg.hint}</div>` : ''}
@@ -277,7 +296,7 @@ function Activity(cfg, bodyEl, api) {
   if (Store.d.stars[cfg.id] || (cfg.noStar && Store.d.gl && Store.d.gl[cfg.id])) box.classList.add('was-done');
   chk.onclick = () => {
     let r = api.check();
-    if (r === null) { fb.className = 'feedback info show'; fb.innerHTML = `<b class="t">أكمل إجابتك أولًا</b>${cfg.need || 'اختر إجابة، ثم اضغط زر التحقّق.'}`; return; }
+    if (r === null) { fb.className = 'feedback info show'; fb.innerHTML = `<b class="t">أكمل إجابتك أولًا</b>${cfg.need || 'اختر إجابة، ثم اضغط زر التحقّق.'}`; Qabas.say(cfg.how || cfg.need || 'اختر إجابة، ثم اضغط زر التحقّق.', 'point', 6000); return; }
     if (typeof r === 'boolean') r = res(r ? 1 : 0, 1);
     if (r.ok) {
       state('correct'); fb.className = 'feedback ok show'; fb.innerHTML = `<b class="t">${pick(PRAISE)}</b>${cfg.why || ''}`;
@@ -287,7 +306,7 @@ function Activity(cfg, bodyEl, api) {
       state('wrong'); SFX.no();
       const part = r.total > 1 ? `<span class="score">أجبتَ إجابةً صحيحة عن ${AR(r.got)} من ${AR(r.total)}</span>` : '';
       fb.className = 'feedback bad show'; fb.innerHTML = `<b class="t">${r.got > 0 && r.total > 1 ? 'إجابتك صحيحة جزئيًّا' : 'الإجابة غير صحيحة'}</b>${part}${cfg.whyWrong || 'راجع العلامات الحمراء، ثم حاول مرة أخرى.'}${cfg.back ? `<span class="back">${cfg.back}</span>` : ''}`;
-      rs.hidden = sh.hidden = false;
+      rs.hidden = sh.hidden = false; Qabas.say('لا بأس! انظر إلى العلامات الحمراء، ثم اضغط «حاول مرة أخرى».', 'think', 5500);
     }
   };
   rs.onclick = () => { if (box.dataset.state === 'revealed') api.reset(); else api.clear(); state('answering'); fb.className = 'feedback'; rs.hidden = sh.hidden = true; };
@@ -298,12 +317,24 @@ function Activity(cfg, bodyEl, api) {
 }
 
 /* اختيار إجابة واحدة */
+/* ماذا يفعل الطالب في كلّ نوع من الأنشطة: يقولها قَبَس حين يظهر النشاط */
+const HOW = {
+  mcq: 'اقرأ السؤال، واختر إجابةً واحدة، ثم اضغط «تحقّق من إجابتي».',
+  multi: 'اختر كلّ الإجابات الصحيحة، ثم اضغط «تحقّق من إجابتي».',
+  sort: 'اسحب كلّ بطاقة إلى الصندوق المناسب، أو اضغط البطاقة ثم الصندوق.',
+  fill: 'اسحب كلّ كلمة إلى الفراغ المناسب، أو اضغط الكلمة ثم الفراغ.',
+  order: 'رتّب البطاقات: اسحبها أو استخدم السهمين، ثم اضغط «تحقّق من إجابتي».',
+  match: 'اضغط كلمةً من العمود الأول، ثم اضغط ما يناسبها في العمود الثاني.',
+  situation: 'انظر إلى الصور، واضغط الصورة التي فيها التصرّف الصحيح.',
+  self: 'اكتب إجابتك في المربّع، ثم اضغط «قارن إجابتك بنموذج الإجابة».',
+  challenge: 'أجب عن أجزاء التحدّي كلّها بالترتيب، ثم اضغط «سلّم المهمة».',
+};
 function MCQ(cfg) {
   const opts = cfg.noShuffle ? cfg.options.map((t, i) => ({ t, i })) : shuffle(cfg.options.map((t, i) => ({ t, i })));
   const wrap = h(`<div class="opts ${cfg.cols ? 'cols' : ''}" role="radiogroup"></div>`); let sel = null;
   opts.forEach(o => { const b = h(`<button class="opt" role="radio" aria-checked="false"><span class="mark"></span><span>${o.t}</span></button>`); b.dataset.i = o.i;
     b.onclick = () => { $$('.opt', wrap).forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-checked', 'false'); }); b.classList.add('sel'); b.setAttribute('aria-checked', 'true'); sel = o.i; }; wrap.append(b); });
-  return Activity(cfg, wrap, {
+  return Activity({ how: HOW.mcq, ...cfg }, wrap, {
     check: () => { if (sel === null) return null; const ok = sel === cfg.answer; $$('.opt', wrap).forEach(b => { if (+b.dataset.i === sel) b.classList.add(ok ? 'right' : 'wrong'); }); return res(ok ? 1 : 0, 1); },
     show: () => $$('.opt', wrap).forEach(b => { b.classList.toggle('sel', +b.dataset.i === cfg.answer); if (+b.dataset.i === cfg.answer) b.classList.add('right'); }),
     clear: () => $$('.opt', wrap).forEach(b => b.classList.remove('right', 'wrong')),
@@ -316,7 +347,7 @@ function Multi(cfg) {
   shuffle(cfg.items.map((it, i) => ({ ...it, i }))).forEach(o => { const b = h(`<button class="opt multi" aria-pressed="false"><span class="mark"></span><span>${o.t}</span></button>`); b.dataset.c = o.c ? 1 : 0;
     b.onclick = () => { b.classList.toggle('sel'); b.setAttribute('aria-pressed', b.classList.contains('sel')); }; wrap.append(b); });
   const all = () => $$('.opt', wrap);
-  return Activity({ need: 'اختر إجابة واحدة على الأقل.', ...cfg }, wrap, {
+  return Activity({ need: 'اختر إجابة واحدة على الأقل.', how: HOW.multi, ...cfg }, wrap, {
     check: () => { if (!all().some(b => b.classList.contains('sel'))) return null; let got = 0; all().forEach(b => { const want = b.dataset.c === '1', has = b.classList.contains('sel'); if (want === has) got++; if (has) b.classList.add(want ? 'right' : 'wrong'); else if (want) b.classList.add('missed'); }); return res(got, all().length); },
     show: () => all().forEach(b => { b.classList.toggle('sel', b.dataset.c === '1'); if (b.dataset.c === '1') b.classList.add('right'); }),
     clear: () => all().forEach(b => b.classList.remove('right', 'wrong', 'missed')),
@@ -331,7 +362,7 @@ function Sort(cfg) {
   const drop = (c, z) => { (z.classList.contains('bin') ? $('.slot', z) : z).append(c); c.classList.remove('right', 'wrong'); };
   chips.forEach(c => { pool.append(c); DnD.make(c, `[data-dz="${cfg.id}"] .bin, [data-dz="${cfg.id}"] .pool`, drop); });
   setTimeout(() => { $$('.bin', wrap).forEach(DnD.zone); DnD.zone(pool); });
-  return Activity({ need: 'ضع جميع البطاقات في أماكنها أولًا.', ...cfg }, wrap, {
+  return Activity({ need: 'ضع جميع البطاقات في أماكنها أولًا.', how: HOW.sort, ...cfg }, wrap, {
     check: () => { if ($$('.dchip', pool).length) return null; let got = 0; $$('.bin', wrap).forEach(b => $$('.dchip', b).forEach(c => { const g = c.dataset.b === b.dataset.b; c.classList.add(g ? 'right' : 'wrong'); if (g) got++; })); return res(got, chips.length); },
     show: () => chips.forEach(c => { $(`.bin[data-b="${c.dataset.b}"] .slot`, wrap).append(c); c.classList.add('right'); }),
     clear: () => chips.forEach(c => { c.classList.remove('right'); if (c.classList.contains('wrong')) { c.classList.remove('wrong'); pool.append(c); } }),
@@ -348,7 +379,7 @@ function Fill(cfg) {
   chips.forEach(c => { pool.append(c); DnD.make(c, `[data-dz="${cfg.id}"] .blank, [data-dz="${cfg.id}"] .pool`, drop); });
   setTimeout(() => { $$('.blank', wrap).forEach(DnD.zone); DnD.zone(pool); });
   const blanks = () => $$('.blank', wrap);
-  return Activity({ need: 'املأ جميع الفراغات أولًا.', ...cfg }, wrap, {
+  return Activity({ need: 'املأ جميع الفراغات أولًا.', how: HOW.fill, ...cfg }, wrap, {
     check: () => { if (blanks().some(b => !$('.dchip', b))) return null; let got = 0; blanks().forEach(b => { const c = $('.dchip', b); const g = c.dataset.w === b.dataset.w; c.classList.add(g ? 'right' : 'wrong'); if (g) got++; }); return res(got, blanks().length); },
     show: () => { chips.forEach(c => { c.classList.remove('right', 'wrong'); pool.append(c); }); blanks().forEach(b => { const c = chips.find(c => c.dataset.w === b.dataset.w && c.parentElement === pool); if (c) { b.append(c); c.classList.add('right'); } }); },
     clear: () => chips.forEach(c => { c.classList.remove('right'); if (c.classList.contains('wrong')) { c.classList.remove('wrong'); pool.append(c); } }),
@@ -372,7 +403,7 @@ function Order(cfg) {
     document.addEventListener('pointermove', move); document.addEventListener('pointerup', up);
   });
   num(); let touched = false; wrap.addEventListener('pointerup', () => touched = true); wrap.addEventListener('click', () => touched = true);
-  return Activity({ need: 'رتّب البطاقات أولًا: اسحبها أو استخدم السهمين.', ...cfg }, wrap, {
+  return Activity({ need: 'رتّب البطاقات أولًا: اسحبها أو استخدم السهمين.', how: HOW.order, ...cfg }, wrap, {
     check: () => { if (!touched) return null; let got = 0; $$('.order-item', wrap).forEach((li, k) => { const g = +li.dataset.i === k; li.classList.add(g ? 'right' : 'wrong'); if (g) got++; }); return res(got, cfg.items.length); },
     show: () => { $$('.order-item', wrap).sort((a, b) => a.dataset.i - b.dataset.i).forEach(li => { wrap.append(li); li.classList.add('right'); }); num(); },
     clear: clearMarks,
@@ -389,7 +420,7 @@ function Match(cfg) {
   const paint = () => { $$('.mi', wrap).forEach(m => { m.style.removeProperty('--pc'); m.classList.remove('paired'); }); pairs.forEach((b, a) => { a.style.setProperty('--pc', a._c); b.style.setProperty('--pc', a._c); a.classList.add('paired'); b.classList.add('paired'); }); };
   $$('.a .mi', wrap).forEach(a => a.onclick = () => { $$('.mi', wrap).forEach(m => m.classList.remove('right', 'wrong')); pairs.delete(a); paint(); $$('.a .mi', wrap).forEach(m => m.classList.remove('sel')); a.classList.add('sel'); selA = a; });
   $$('.b .mi', wrap).forEach(b => b.onclick = () => { if (!selA) { toast('اختر أولًا من العمود الأول'); return; } for (const [k, v] of pairs) if (v === b) pairs.delete(k); pairs.set(selA, b); selA.classList.remove('sel'); selA = null; paint(); });
-  return Activity({ need: 'صِل جميع البطاقات أولًا.', ...cfg }, wrap, {
+  return Activity({ need: 'صِل جميع البطاقات أولًا.', how: HOW.match, ...cfg }, wrap, {
     check: () => { if (pairs.size < cfg.pairs.length) return null; let got = 0; pairs.forEach((b, a) => { const g = a.dataset.i === b.dataset.i; a.classList.add(g ? 'right' : 'wrong'); b.classList.add(g ? 'right' : 'wrong'); if (g) got++; }); return res(got, cfg.pairs.length); },
     show: () => { pairs.clear(); $$('.a .mi', wrap).forEach(a => pairs.set(a, $(`.b .mi[data-i="${a.dataset.i}"]`, wrap))); paint(); $$('.mi', wrap).forEach(m => m.classList.add('right')); },
     clear: () => { pairs.forEach((b, a) => { if (a.classList.contains('wrong')) pairs.delete(a); }); $$('.mi', wrap).forEach(m => m.classList.remove('right', 'wrong')); paint(); },
@@ -405,7 +436,7 @@ function Situation(cfg) {
     b.onclick = () => { $$('.sit-card', wrap).forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-checked', 'false'); }); b.classList.add('sel'); b.setAttribute('aria-checked', 'true'); sel = i; }; wrap.append(b);
   });
   const ans = cfg.cards.findIndex(c => c.ok);
-  return Activity(cfg, wrap, {
+  return Activity({ how: HOW.situation, ...cfg }, wrap, {
     check: () => { if (sel === null) return null; const ok = sel === ans; $$('.sit-card', wrap)[sel].classList.add(ok ? 'right' : 'wrong'); return res(ok ? 1 : 0, 1); },
     show: () => $$('.sit-card', wrap).forEach((b, i) => { b.classList.toggle('sel', i === ans); if (i === ans) b.classList.add('right'); }),
     clear: () => $$('.sit-card', wrap).forEach(b => b.classList.remove('right', 'wrong')),
@@ -418,7 +449,7 @@ function Situation(cfg) {
 function SelfAssess(cfg) {
   const k = 'sa_' + cfg.id, saved = Store.d.self[k] || { text: '', crit: [] };
   const [kname, kcls] = KIND[cfg.kind || 'formative'];
-  const box = h(`<section class="activity ${cfg.kind || 'formative'} self-assess" id="${cfg.id}">
+  const box = h(`<section class="activity ${cfg.kind || 'formative'} self-assess" id="${cfg.id}" data-guide="${HOW.self}">
     <div class="act-head"><span class="chip ${kcls}">${kname}${cfg.obj ? ' • الهدف ' + AR(cfg.obj) : ''}</span><span class="chip slate">إجابة مكتوبة • تقييم ذاتي</span></div>
     <div class="act-q">${cfg.q}</div>${cfg.sub ? `<p class="act-sub">${cfg.sub}</p>` : ''}
     <textarea rows="${cfg.rows || 4}" placeholder="${cfg.ph || 'اكتب إجابتك هنا…'}"></textarea>
@@ -466,7 +497,7 @@ function TeacherCard(cfg) {
 
 /* تحدٍّ ختامي: تجربة واحدة متكاملة من عدّة محطّات، تُصحَّح معًا */
 function Challenge(cfg) {
-  const box = h(`<section class="activity summative challenge" id="${cfg.id}" data-state="answering">
+  const box = h(`<section class="activity summative challenge" id="${cfg.id}" data-state="answering" data-guide="${HOW.challenge}">
     <div class="act-head"><span class="chip coral">تقويم ختامي</span><span class="chip slate">${cfg.tag || 'تحدٍّ واحد شامل'}</span><span class="act-star">${ic('star')}</span></div>
     <div class="ch-intro">${cfg.intro}</div><div class="ch-steps"></div>
     <div class="act-foot"><button class="btn primary chk">سلّم المهمة</button><button class="btn ghost small rs" hidden>عدّل إجاباتي</button><button class="btn ghost small sh" hidden>اعرض الإجابات الصحيحة</button></div>
@@ -556,6 +587,7 @@ function go(i, dir = 1) {
   $('#dots').innerHTML = PAGES.map((p, k) => `<span class="${p.les ? 'l' + p.les : ''} ${k === i ? 'on' : ''}"></span>`).join('');
   document.body.dataset.les = P.les || 0;
   if (P.tip) { Qabas.tip = P.tip; setTimeout(() => Qabas.say(P.tip, P.pose || 'talk'), first ? 1400 : 900); }
+  Guide.after = Date.now() + (P.tip ? (first ? 1400 : 900) + 3800 : 0); /* تعليمات الأنشطة تأتي بعد تلميح الصفحة */
 }
 function next() { go(cur + 1, 1); } function prev() { go(cur - 1, -1); }
 
@@ -587,7 +619,7 @@ function boot() {
   $('#prevBtn').onclick = prev; $('#nextBtn').onclick = next;
   $('#muteBtn').onclick = (e) => { Audio2.muted = !Audio2.muted; if (Audio2.muted) Audio2.stop(); const b = e.currentTarget; b.setAttribute('aria-pressed', Audio2.muted); b.classList.toggle('muted', Audio2.muted); $('.lbl', b).textContent = Audio2.muted ? 'الصوت مغلق' : 'الصوت'; };
   document.addEventListener('keydown', (e) => { if (e.target.matches('input,textarea,[contenteditable]')) return; if (e.key === 'ArrowLeft') next(); if (e.key === 'ArrowRight') prev(); });
-  Qabas.init(); updateStars();
+  Qabas.init(); updateStars(); Guide.init();
   const start = pageIndex(location.hash.slice(1)); go(start >= 0 ? start : 0);
   window.addEventListener('hashchange', () => { const i = pageIndex(location.hash.slice(1)); if (i >= 0 && i !== cur) go(i, i > cur ? 1 : -1); });
 }

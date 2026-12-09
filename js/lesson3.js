@@ -47,7 +47,7 @@ function PackBundle() {
     phone: '<svg viewBox="0 0 60 60"><rect x="18" y="6" width="24" height="48" rx="5" fill="#2F3E46"/><rect x="21" y="11" width="18" height="34" rx="2" fill="#7FB8D6"/><circle cx="30" cy="49" r="2" fill="#8A979D"/></svg>',
   };
   const items = [['water', 'قِربةُ ماء', 1], ['phone', 'هاتفٌ ذكيّ', 0], ['dates', 'تمرٌ للطريق', 1], ['clothes', 'ثيابٌ', 1]];
-  const w = h(`<div class="pack mt"><div class="pack-hd"><b>قبل الإبحار: جهّز صُرّة المهاجر</b><small>اسحب ما يحتاجه المهاجر في سفره إلى الصُّرّة (أو اضغط عليه).</small></div>
+  const w = h(`<div class="pack mt" data-guide="اسحب ما يحتاجه المهاجر في سفره إلى الصُّرّة البنّية."><div class="pack-hd"><b>قبل الإبحار: جهّز صُرّة المهاجر</b><small>اسحب ما يحتاجه المهاجر في سفره إلى الصُّرّة (أو اضغط عليه).</small></div>
     <div class="pack-row"><div class="pack-items">${items.map(([k, t, ok]) => `<button class="pk" data-k="${k}" data-ok="${ok}">${IC[k]}<span>${t}</span></button>`).join('')}</div>
       <div class="bundle" aria-label="صُرّة المهاجر"><svg viewBox="0 0 120 112"><path class="b-cloth" d="M18 74c0-24 16-38 42-38s42 14 42 38c0 22-16 34-42 34S18 96 18 74z"/><path class="b-fold" d="M28 66c18 7 46 7 64 0M24 84c20 7 52 7 72 0" fill="none"/><path class="b-cloth b-top" d="M42 38c-8-10-4-24 4-30 4 7 8 7 10 0 3 7 7 7 10 0 3 7 7 7 10 0 8 6 12 20 4 30z"/><path class="b-knot" d="M40 38c12 5 28 5 40 0"/><path class="b-knot thin" d="M74 40c6 6 8 14 4 20"/></svg><b class="b-n">٠ / ٣</b></div></div></div>`);
   const bag = $('.bundle', w); let n = 0;
@@ -110,9 +110,9 @@ function Passport(root) {
 }
 
 function L3(P) {
-  P.push({ id: 'l3-open', les: 3, section: 'الدرس ٣', title: 'الهجرة إلى الحبشة', tip: 'استعدّ للإبحار، وجهّز جواز سفرك.', pose: 'point', render: opener(3) });
+  P.push({ id: 'l3-open', les: 3, section: 'الدرس ٣', title: 'الهجرة إلى الحبشة', tip: 'استعدّ للإبحار وجهّز جواز سفرك. اضغط «هيّا نبدأ».', pose: 'point', render: opener(3) });
 
-  P.push({ id: 'l3-map', les: 3, section: 'الدرس ٣', title: 'رحلة الخريطة', tip: 'اضغط المحطة المضيئة على الخريطة.', pose: 'point', render: (el) => {
+  P.push({ id: 'l3-map', les: 3, section: 'الدرس ٣', title: 'رحلة الخريطة', tip: 'اضغط المحطة الذهبية التي فوقها «اضغط هنا» على الخريطة.', pose: 'point', render: (el) => {
     const stamps = Store.d.stamps;
     el.innerHTML = `${partTitle('compass', 'رحلةُ الأمان: من مكّة إلى الحبشة', 'الهدفان الأول والثاني: أحداث الهجرة، وسببها، وموقف النجاشي')}
       ${narr('l3_s0', 'هيّا نُبحر مع مريم ويوسف، لنتعرّف قصّة الهجرة إلى الحبشة. افتح كلّ محطة على الخريطة، وأجب عن سؤالها لتحصل على ختمها في جواز سفرك.')}
