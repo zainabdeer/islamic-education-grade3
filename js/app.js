@@ -37,7 +37,7 @@ const Audio2 = {
     $$('.puppet.talk').forEach(p => p.classList.remove('talk'));
     if (cb) cb();
   },
-  stop() { this.el.pause(); this.onend = null; this._end(); },
+  stop() { this.el.pause(); this.onend = null; this._end(); if (typeof SFX !== 'undefined') SFX.hush(); },
   play(src, { btn = null, start = 0, end = null, onend = null, rate = 1 } = {}) {
     if (this.btn === btn && btn && !this.el.paused) { this.stop(); return; }
     this.stop();
@@ -63,9 +63,50 @@ const SFX = {
   noise(dur, f, q, gain) { const c = this.c(); if (!c || Audio2.muted) return; const n = c.sampleRate * dur, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); const s = c.createBufferSource(); s.buffer = b; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = q; const g = c.createGain(); g.gain.value = gain; s.connect(bp).connect(g).connect(c.destination); s.start(); },
   tone(fr, dur, gain = .08, type = 'sine', when = 0) { const c = this.c(); if (!c || Audio2.muted) return; const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = fr; g.gain.setValueAtTime(0, c.currentTime + when); g.gain.linearRampToValueAtTime(gain, c.currentTime + when + .01); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + when + dur); o.connect(g).connect(c.destination); o.start(c.currentTime + when); o.stop(c.currentTime + when + dur + .05); },
   stamp() { this.noise(.18, 180, .8, .9); this.tone(70, .2, .25, 'sine'); },
-  page() { this.noise(.35, 2400, .6, .25); },
+  /* تقليب صفحة: حفيف ورقٍ ناعم (ضجيج دافئ يرتفع ويخفت بنعومة) بدل الصوت الحادّ */
+  page() {
+    const c = this.c(); if (!c || Audio2.muted) return; if (c.state === 'suspended') c.resume();
+    const t = c.currentTime, dur = .55, n = c.sampleRate * dur | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+    let last = 0; for (let i = 0; i < n; i++) { last = last * .82 + (Math.random() * 2 - 1) * .18; d[i] = last * 3; }
+    const s = c.createBufferSource(); s.buffer = b;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .6;
+    bp.frequency.setValueAtTime(600, t); bp.frequency.exponentialRampToValueAtTime(1900, t + .2); bp.frequency.exponentialRampToValueAtTime(900, t + dur);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200;
+    const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t + .14); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(bp).connect(lp).connect(g).connect(c.destination); s.start(t); s.stop(t + dur + .05);
+  },
   ok() { this.tone(660, .18, .06); this.tone(880, .25, .06, 'sine', .12); },
   no() { this.tone(260, .22, .05, 'triangle'); },
+  /* لحنٌ قصير هادئ بطابع شرقيّ (مقام الحجاز على «ري») لافتتاحية الكتاب القصصي:
+     نغمة قرار خافتة + نقرات وتريّة ناعمة + دفّ خفيف. يُولَّد في المتصفّح بلا ملفّات، ويخفت عند بدء الراوي. */
+  tune() {
+    const c = this.c(); if (!c || Audio2.muted || REDUCED) return; if (c.state === 'suspended') c.resume();
+    this.hush(true);
+    const t0 = c.currentTime + .05, out = c.createGain(); out.gain.setValueAtTime(.0001, t0); out.gain.exponentialRampToValueAtTime(.9, t0 + .6);
+    const rev = c.createConvolver(), rl = c.sampleRate * 2.2 | 0, ir = c.createBuffer(2, rl, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < rl; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 3.2); }
+    rev.buffer = ir; const wet = c.createGain(); wet.gain.value = .35; out.connect(c.destination); out.connect(rev).connect(wet).connect(c.destination);
+    this._mus = { out, end: t0 + 7.5 };
+    /* قرار: ري + لا منخفضتان */
+    [[73.42, .05], [110, .03]].forEach(([f, g]) => { const o = c.createOscillator(), lp = c.createBiquadFilter(), v = c.createGain(); o.type = 'triangle'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 500;
+      v.gain.setValueAtTime(.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 1.2); v.gain.setValueAtTime(g, t0 + 5.6); v.gain.exponentialRampToValueAtTime(.0001, t0 + 7.4); o.connect(lp).connect(v).connect(out); o.start(t0); o.stop(t0 + 7.5); });
+    /* نقرة وتريّة (كاربلس-سترونغ) */
+    const pluck = (f, t, g = .16, dur = 1.6) => { const n = c.sampleRate * dur | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), p = Math.round(c.sampleRate / f);
+      for (let i = 0; i < p; i++) d[i] = Math.random() * 2 - 1; for (let i = p; i < n; i++) d[i] = (d[i - p] + d[i - p + 1 < i ? i - p + 1 : i - p]) * .497;
+      const s = c.createBufferSource(), lp = c.createBiquadFilter(), v = c.createGain(); s.buffer = b; lp.type = 'lowpass'; lp.frequency.value = 2600; v.gain.value = g; s.connect(lp).connect(v).connect(out); s.start(t); };
+    /* مقام الحجاز على ري: ري مي♭ فا♯ صول لا سي♭ دو ري */
+    const N = { D: 293.66, Eb: 311.13, Fs: 369.99, G: 392, A: 440, Bb: 466.16, C: 523.25, D2: 587.33, A3: 220 };
+    const mel = [['D', 0, .5], ['Eb', .38], ['Fs', .76], ['G', 1.14], ['A', 1.52, .5], ['Bb', 2.1], ['A', 2.3], ['G', 2.68], ['Fs', 3.06], ['G', 3.44], ['A', 3.82, .45], ['Fs', 4.4], ['Eb', 4.78], ['D', 5.16, .6], ['A3', 5.16, .35], ['D2', 5.9, .25]];
+    mel.forEach(([k, t, d = 1]) => { pluck(N[k], t0 + .5 + t, .15 * (d > .9 ? 1 : d * 1.6), 1.8); if (d < .9 && k !== 'A3') pluck(N[k] * 2, t0 + .5 + t + .01, .05, 1.2); });
+    /* دفّ خفيف: دُم . تَك تَك */
+    const dum = (t, g = .22) => { const o = c.createOscillator(), v = c.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(55, t + .18); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(v).connect(out); o.start(t); o.stop(t + .32); };
+    const tek = (t, g = .06) => { const n = c.sampleRate * .08 | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
+      const s = c.createBufferSource(), bp = c.createBiquadFilter(), v = c.createGain(); s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 1.2; v.gain.value = g; s.connect(bp).connect(v).connect(out); s.start(t); };
+    for (let bar = 0; bar < 4; bar++) { const b = t0 + .5 + bar * 1.52; dum(b); tek(b + .57); tek(b + .76); dum(b + 1.14, .14); tek(b + 1.33, .04); }
+    out.gain.setValueAtTime(.9, t0 + 6); out.gain.exponentialRampToValueAtTime(.0001, t0 + 7.5);
+  },
+  /* إخفات اللحن بنعومة (عند بدء الراوي أو مغادرة الصفحة) */
+  hush(now) { const m = this._mus, c = this.ctx; if (!m || !c) return; this._mus = null; const t = c.currentTime; try { m.out.gain.cancelScheduledValues(t); m.out.gain.setValueAtTime(Math.max(m.out.gain.value, .0001), t); m.out.gain.exponentialRampToValueAtTime(.0001, t + (now ? .05 : 1.2)); setTimeout(() => m.out.disconnect(), now ? 100 : 1300); } catch (e) { } },
 };
 
 /* ===== مؤثرات ===== */
@@ -90,32 +131,58 @@ const Qabas = {
   },
   /* سحب قَبَس إلى أيّ مكان على حواف الصفحة، ويُحفظ مكانه */
   drag() {
-    const el = this.el, L = $('.lantern', el); let sx, sy, ox, oy, on = false;
-    const place = (x, y) => { el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; };
-    /* ضع مركز الفانوس عند (cx, cy) ثم ألصقه بأقرب حافة */
-    const settle = (cx, cy, save, edge) => {
-      const W = innerWidth, H = innerHeight, m = 8, top = 64, bot = 10;
-      const d = { l: cx, r: W - cx, t: cy - top, b: H - cy };
+    /* السحب بالـ transform وrequestAnimationFrame فيتبع الإصبع بسلاسة، وعند الإفلات يرتدّ بنابض إلى أقرب حافة */
+    const el = this.el, L = $('.lantern', el), M = 8, TOP = 64;
+    const BOT = () => (($('.navbar') || {}).offsetHeight || 78) + 6;
+    let x = 0, y = 0, sx, sy, ox, oy, on = false, raf = 0, vx = 0, vy = 0, lt = 0, lx = 0, ly = 0;
+    /* منع سحب الصورة الأصليّ في المتصفّح: كان يقطع السحب (pointercancel) فيتوقّف قَبَس في منتصف الطريق */
+    $('img', L).draggable = false; L.addEventListener('dragstart', (e) => e.preventDefault());
+    const size = () => { const r = L.getBoundingClientRect(); return [r.width, r.height]; };
+    const apply = (tilt = 0) => { el.style.transform = `translate3d(${x}px,${y}px,0) rotate(${tilt}deg)`; };
+    /* حوّل قَبَس من موضعه الافتراضيّ في CSS إلى موضعٍ نتحكّم فيه بالـ transform */
+    const adopt = () => { if (el.dataset.free) return; const r = L.getBoundingClientRect(); el.style.cssText += ';left:0;top:0;right:auto;bottom:auto'; el.dataset.free = 1; x = r.left; y = r.top; apply(); };
+    const side = (e, cx) => { el.classList.toggle('on-left', e === 'l' || (e !== 'r' && cx < innerWidth / 2)); el.classList.toggle('on-top', e === 't'); };
+    /* ألصِق مركز الفانوس (cx, cy) بالحافة e أو بأقربها */
+    const settle = (cx, cy, { animate = true, save = true, edge } = {}) => {
+      const W = innerWidth, H = innerHeight, [w, h] = size(), bot = BOT();
+      const d = { l: cx, r: W - cx, t: cy - TOP, b: H - bot - cy };
       const e = edge || Object.keys(d).reduce((a, k) => d[k] < d[a] ? k : a, 'r');
-      el.classList.toggle('on-left', e === 'l' || (e !== 'r' && cx < W / 2));
-      place(0, 0); void el.offsetWidth;
-      const r = el.getBoundingClientRect(), lr = L.getBoundingClientRect();
-      const offX = lr.left - r.left, offY = lr.top - r.top, lw = lr.width, lh = lr.height;
-      let lx = cx - lw / 2, ly = cy - lh / 2;                       /* موضع الفانوس */
-      if (e === 'l') lx = m; else if (e === 'r') lx = W - m - lw; else if (e === 't') ly = top; else ly = H - bot - lh;
-      lx = Math.max(m, Math.min(W - m - lw, lx)); ly = Math.max(top, Math.min(H - bot - lh, ly));
-      /* لا تدع الفقاعة تخرج من الشاشة عموديًّا */
-      let y = ly - offY; y = Math.max(top - offY, Math.min(H - bot - r.height, y)); y = Math.min(y, ly - offY);
-      el.classList.add('snap'); place(lx - offX, ly - offY); setTimeout(() => el.classList.remove('snap'), 400);
-      if (save) try { localStorage.setItem('qabas-pos', JSON.stringify({ e, fx: (lx + lw / 2) / W, fy: (ly + lh / 2) / H })); } catch (_) { }
+      let nx = cx - w / 2, ny = cy - h / 2;
+      if (e === 'l') nx = M; else if (e === 'r') nx = W - M - w; else if (e === 't') ny = TOP; else ny = H - bot - h;
+      nx = Math.max(M, Math.min(W - M - w, nx)); ny = Math.max(TOP, Math.min(H - bot - h, ny));
+      side(e, nx + w / 2); x = nx; y = ny;
+      el.classList.toggle('snap', animate); apply();
+      if (animate) { clearTimeout(this._snapT); this._snapT = setTimeout(() => el.classList.remove('snap'), 650); }
+      if (save) try { localStorage.setItem('qabas-pos', JSON.stringify({ e, fx: (nx + w / 2) / W, fy: (ny + h / 2) / H })); } catch (_) { }
     };
-    L.addEventListener('pointerdown', (ev) => { on = true; this._dragged = false; sx = ev.clientX; sy = ev.clientY; const r = el.getBoundingClientRect(); ox = r.left; oy = r.top; try { L.setPointerCapture(ev.pointerId); } catch (_) { } });
-    L.addEventListener('pointermove', (ev) => { if (!on) return; const dx = ev.clientX - sx, dy = ev.clientY - sy; if (!this._dragged && Math.hypot(dx, dy) < 7) return; this._dragged = true; el.classList.add('dragging'); place(ox + dx, oy + dy); });
-    const end = (ev) => { if (!on) return; on = false; el.classList.remove('dragging'); if (this._dragged) { const lr = L.getBoundingClientRect(); settle(lr.left + lr.width / 2, lr.top + lr.height / 2, true); setTimeout(() => this._dragged = false, 60); } };
+    L.addEventListener('pointerdown', (ev) => {
+      if (ev.button > 0) return; adopt(); on = true; this._dragged = false;
+      sx = ev.clientX; sy = ev.clientY; ox = x; oy = y; vx = vy = 0; lt = performance.now(); lx = sx; ly = sy;
+      el.classList.remove('snap'); try { L.setPointerCapture(ev.pointerId); } catch (_) { }
+    });
+    L.addEventListener('pointermove', (ev) => {
+      if (!on) return; const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (!this._dragged && Math.hypot(dx, dy) < 6) return;
+      if (!this._dragged) { this._dragged = true; el.classList.add('dragging'); }
+      const now = performance.now(), dt = Math.max(1, now - lt);
+      vx = vx * .6 + ((ev.clientX - lx) / dt) * .4; vy = vy * .6 + ((ev.clientY - ly) / dt) * .4; lt = now; lx = ev.clientX; ly = ev.clientY;
+      x = ox + dx; y = oy + dy;
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; apply(Math.max(-14, Math.min(14, vx * 9))); });
+    });
+    const end = () => {
+      if (!on) return; on = false; el.classList.remove('dragging');
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (this._dragged) {
+        const [w, h] = size();
+        /* اتجاه الرمية يرجّح الحافة: نُسقط المركز قليلًا في اتجاه الحركة */
+        settle(x + w / 2 + vx * 70, y + h / 2 + vy * 70);
+        setTimeout(() => this._dragged = false, 60);
+      }
+    };
     L.addEventListener('pointerup', end); L.addEventListener('pointercancel', end);
-    L.title = 'اسحبني إلى أيّ مكان على حافة الصفحة';
-    const restore = () => { try { const p = JSON.parse(localStorage.getItem('qabas-pos') || 'null'); if (p && p.fx > 0 && p.fy > 0) settle(p.fx * innerWidth, p.fy * innerHeight, false, p.e); } catch (_) { } };
-    restore(); addEventListener('resize', () => { if (el.style.left) restore(); });
+    L.title = 'اسحبني وأفلتني، وسأذهب إلى أقرب طرف';
+    const restore = () => { try { const p = JSON.parse(localStorage.getItem('qabas-pos') || 'null'); if (p && p.fx > 0 && p.fy > 0) { adopt(); settle(p.fx * innerWidth, p.fy * innerHeight, { animate: false, save: false, edge: p.e }); } } catch (_) { } };
+    restore(); addEventListener('resize', () => { if (el.dataset.free) { const [w, h] = size(); settle(x + w / 2, y + h / 2, { animate: false }); } });
   },
   pose(p) { const src = LANTERN(p === 'idle' ? 'point' : p); const img = $('img', this.el); if (img.getAttribute('src') !== src) img.src = src; this.el.dataset.pose = p; },
   say(msg, pose = 'talk', ms = 4600) {
@@ -471,11 +538,11 @@ function go(i, dir = 1) {
     turning = true;
     const r = old.getBoundingClientRect(), br = book.getBoundingClientRect();
     old.style.cssText += `;position:absolute;top:${r.top - br.top}px;left:${r.left - br.left}px;width:${r.width}px;height:${Math.min(r.height, innerHeight - 120)}px;margin:0`;
-    old.classList.add('leaf', dir > 0 ? 'leaf-fwd' : 'leaf-under');
+    /* الصفحة الجديدة جاهزة تحت القديمة دائمًا، والقديمة تنقلب: للأمام نحو اليمين، وللخلف نحو اليسار */
+    old.classList.add('turn', dir > 0 ? 'turn-fwd' : 'turn-bwd');
     book.insertBefore(page, old);
-    if (dir <= 0) { page.classList.add('leaf', 'leaf-back'); book.append(page); }
     SFX.page();
-    const done = () => { old.remove(); page.classList.remove('leaf', 'leaf-back'); turning = false; };
+    const done = () => { old.remove(); turning = false; };
     setTimeout(done, 820);
   } else { if (old) old.remove(); book.append(page); }
   page.classList.add('enter');

@@ -38,6 +38,37 @@ function stampSVG(i) {
       <text x="60" y="88" text-anchor="middle" font-size="9" font-weight="700" fill="${c}" font-family="Tajawal">رحلة الأمان</text></g></svg>`;
 }
 
+/* نشاط لمسي في محطة «الإذن بالهجرة»: يجهّز الطالب صُرّة المهاجر قبل الإبحار (اسحب أو اضغط) */
+function PackBundle() {
+  const IC = {
+    water: '<svg viewBox="0 0 60 60"><path d="M22 8h16v6l8 10c4 6 4 22-2 28-4 4-24 4-28 0-6-6-6-22-2-28l8-10z" fill="#9C6B3C"/><path d="M22 8h16v6H22z" fill="#6E4524"/><path d="M18 30c6 3 18 3 24 0" stroke="#7B5230" stroke-width="2" fill="none"/></svg>',
+    dates: '<svg viewBox="0 0 60 60"><ellipse cx="30" cy="44" rx="24" ry="9" fill="#C9A26A"/><ellipse cx="22" cy="36" rx="6" ry="9" fill="#7A3B1E" transform="rotate(-20 22 36)"/><ellipse cx="32" cy="33" rx="6" ry="9" fill="#8E4524"/><ellipse cx="41" cy="37" rx="6" ry="9" fill="#6E3018" transform="rotate(18 41 37)"/></svg>',
+    clothes: '<svg viewBox="0 0 60 60"><path d="M20 10l10 6 10-6 12 8-5 9-5-3v26H18V24l-5 3-5-9z" fill="#E8DCC4" stroke="#B9A47E" stroke-width="2"/><path d="M30 16v34" stroke="#B9A47E" stroke-width="2"/></svg>',
+    phone: '<svg viewBox="0 0 60 60"><rect x="18" y="6" width="24" height="48" rx="5" fill="#2F3E46"/><rect x="21" y="11" width="18" height="34" rx="2" fill="#7FB8D6"/><circle cx="30" cy="49" r="2" fill="#8A979D"/></svg>',
+  };
+  const items = [['water', 'قِربةُ ماء', 1], ['phone', 'هاتفٌ ذكيّ', 0], ['dates', 'تمرٌ للطريق', 1], ['clothes', 'ثيابٌ', 1]];
+  const w = h(`<div class="pack mt"><div class="pack-hd"><b>قبل الإبحار: جهّز صُرّة المهاجر</b><small>اسحب ما يحتاجه المهاجر في سفره إلى الصُّرّة (أو اضغط عليه).</small></div>
+    <div class="pack-row"><div class="pack-items">${items.map(([k, t, ok]) => `<button class="pk" data-k="${k}" data-ok="${ok}">${IC[k]}<span>${t}</span></button>`).join('')}</div>
+      <div class="bundle" aria-label="صُرّة المهاجر"><svg viewBox="0 0 120 112"><path class="b-cloth" d="M18 74c0-24 16-38 42-38s42 14 42 38c0 22-16 34-42 34S18 96 18 74z"/><path class="b-fold" d="M28 66c18 7 46 7 64 0M24 84c20 7 52 7 72 0" fill="none"/><path class="b-cloth b-top" d="M42 38c-8-10-4-24 4-30 4 7 8 7 10 0 3 7 7 7 10 0 3 7 7 7 10 0 8 6 12 20 4 30z"/><path class="b-knot" d="M40 38c12 5 28 5 40 0"/><path class="b-knot thin" d="M74 40c6 6 8 14 4 20"/></svg><b class="b-n">٠ / ٣</b></div></div></div>`);
+  const bag = $('.bundle', w); let n = 0;
+  const pack = (b) => {
+    if (b.dataset.ok !== '1') { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); SFX.no(); Qabas.say('لم تكن الهواتف موجودةً في ذلك الزمان! اختر ما يحتاجه المهاجر حقًّا.', 'think', 4500); return; }
+    b.classList.add('in'); b.disabled = true; n++; $('.b-n', w).textContent = `${AR(n)} / ٣`; bag.classList.remove('bump'); void bag.offsetWidth; bag.classList.add('bump'); SFX.ok();
+    if (n === 3) { w.classList.add('ready'); $('.pack-hd small', w).textContent = 'الصُّرّة جاهزة! أجب عن سؤال المحطة لنُبحر.'; Qabas.say('أحسنت! تجهّز المهاجرون بالقليل، وتركوا بيوتهم فرارًا بدينهم.', 'cheer', 5000); }
+  };
+  $$('.pk', w).forEach(b => {
+    let sx, sy, moved = false, on = false;
+    b.addEventListener('pointerdown', (e) => { if (b.disabled) return; on = true; moved = false; sx = e.clientX; sy = e.clientY; try { b.setPointerCapture(e.pointerId); } catch (_) { } });
+    b.addEventListener('pointermove', (e) => { if (!on) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (!moved && Math.hypot(dx, dy) < 6) return; moved = true; b.classList.add('drag'); b.style.transform = `translate(${dx}px,${dy}px) rotate(-4deg) scale(1.06)`;
+      const r = bag.getBoundingClientRect(); bag.classList.toggle('hover', e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom); });
+    const up = (e) => { if (!on) return; on = false; b.classList.remove('drag'); b.style.transform = ''; const over = bag.classList.contains('hover'); bag.classList.remove('hover');
+      if (!moved || over) pack(b); };
+    b.addEventListener('pointerup', up); b.addEventListener('pointercancel', () => { on = false; b.classList.remove('drag'); b.style.transform = ''; bag.classList.remove('hover'); });
+    b.addEventListener('dragstart', (e) => e.preventDefault());
+  });
+  return w;
+}
+
 /* جواز السفر: غلاف • صفحة بيانات • صفحتا أختام. يتغيّر شكله تدريجيًّا مع كلّ ختم. */
 function Passport(root) {
   const stamps = Store.d.stamps;
@@ -106,6 +137,7 @@ function L3(P) {
       const i = +b.dataset.i; if (b.classList.contains('lock')) { Qabas.say('أكمِل المحطة المضيئة أولًا.', 'point'); return; }
       const s = ST[i]; moveShip(i); const src = pickImg(...s.img); const im = $('.m-art img', modal); if (src) { im.src = src; im.hidden = false; } else im.hidden = true;
       const pad = $('.pad', modal); pad.innerHTML = `<h2>${s.title}</h2>${narr(s.a, s.t)}`; termify(pad);
+      if (i === 1) pad.append(PackBundle());
       pad.append(s.q({ id: 'l3st' + (i + 1), kind: 'practice', tag: 'سؤال المحطة', onDone: () => { if (stamps[i]) return; stamps[i] = 1; Store.save(); setTimeout(() => { close(); PS.stamp(i, () => { toast(`حصلتَ على ختم محطة: ${s.n}`); refresh(); }); }, 1300); } }));
       if (stamps[i]) pad.append(h('<p class="center done-note">أنجزتَ هذه المحطة، وختمُها في جوازك.</p>'));
       modal.classList.add('show'); setTimeout(() => { const sb = $('.say', pad); if (sb) Audio2.play(A(s.a), { btn: sb }); }, 500);

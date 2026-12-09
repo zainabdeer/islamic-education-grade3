@@ -30,7 +30,7 @@ const ACTS = [
     { w: 'child', a: 'l4_c4', t: 'أخطأتُ يا أبي، سأعتذر إلى جدّي الآن.', set: { child: [42, 'sorry'], father: [68, 'chest'] } },
   ] },
   { title: 'الفصل الثالث: التصرّف الصحيح', lines: [
-    { w: 'child', a: 'l4_c5', t: 'السلامُ عليكم يا جدّي الحبيب! تفضّل، اجلس مكاني.', set: { child: [52, 'offer'], grandpa: [18, 'stand'] }, chair: 34 },
+    { w: 'child', a: 'l4_c5', t: 'السلامُ عليكم يا جدّي الحبيب! تفضّل، اجلس مكاني.', set: { child: [52, 'offer'], grandpa: [18, 'stand'] }, chair: 66, drag: 'chair' },
     { w: 'grandpa', a: 'l4_g3', t: 'وعليكم السلام يا قُرّة عيني، بارك الله فيك.', set: { child: [56, 'stand'], grandpa: [32, 'sit_happy'] } },
     { w: 'child', a: 'l4_c6', t: 'أعتذر يا جدّي عمّا فعلت. أخبِرني بالحكاية، فأنا أستمع إليك.', set: { child: [56, 'sit_listen'], grandpa: [32, 'sit_happy'] } },
     { w: 'grandpa', a: 'l4_g4', t: 'أحسنتَ يا حَمَد! هكذا يكون المسلمُ الصغير: يُوقّر الكبير، ويرحمه الكبير.', set: { child: [56, 'sit_listen'], grandpa: [32, 'sit_story'], father: [76, 'chest'] } },
@@ -87,7 +87,7 @@ function L4(P) {
     const runAct = async (i) => {
       const token = ++run; cur = i; $('.act-label', el).textContent = ACTS[i].title; after.innerHTML = '';
       $$('.acts-dots i', el).forEach((d, k) => d.classList.toggle('on', k <= i));
-      for (const L of ACTS[i].lines) { await playLine(L, token); if (token !== run) return; }
+      for (const L of ACTS[i].lines) { await playLine(L, token); if (token !== run) return; if (L.drag === 'chair') { await dragChair(token); if (token !== run) return; } }
       sp.classList.remove('show');
       /* تُعرض المسرحية كاملةً بفصولها الثلاثة دون توقّف، ثم يأتي التقويم */
       if (i < ACTS.length - 1) {
@@ -99,6 +99,24 @@ function L4(P) {
       endAct(i);
     };
     th._runAct = runAct; th._stage = stage; // للاختبار الآلي
+    /* نشاط لمسي: حين يقول حَمَد «تفضّل، اجلس مكاني» يسحب الطالبُ الكرسيَّ بنفسه إلى الجدّ */
+    const CHAIR_TO = 34;
+    const dragChair = (token) => new Promise(resolve => {
+      const mark = h(`<span class="chair-target" style="left:${CHAIR_TO}%"></span>`); act.append(mark);
+      chair.classList.add('drag-me'); sp.innerHTML = `<span class="who">قَبَس</span>ساعِد حَمَد: اسحب الكرسيَّ إلى الجدّ ليجلس.`; sp.classList.add('show');
+      Qabas.say('اسحب الكرسيّ إلى الجدّ، فالمسلم يُجلس الكبير مكانه.', 'point', 5000);
+      let on = false, ended = false;
+      const pct = (x) => { const r = act.getBoundingClientRect(); return Math.max(4, Math.min(96, (x - r.left) / r.width * 100)); };
+      const finish = (ok) => { if (ended) return; ended = true; clearInterval(watch); chair.classList.remove('drag-me', 'dragging'); mark.remove(); chair.onpointerdown = null; th._chairDone = null;
+        if (ok) { chair.style.left = CHAIR_TO + '%'; SFX.ok(); Qabas.say('أحسنت! هكذا نُكرم الكبير ونُجلسه مكاننا.', 'cheer', 3500); }
+        setTimeout(resolve, ok ? 900 : 0); };
+      const watch = setInterval(() => { if (token !== run) finish(false); }, 300);
+      th._chairDone = () => finish(true); /* زرّ «الجملة التالية» يُكمل السحب تلقائيًّا */
+      chair.onpointerdown = (e) => { e.preventDefault(); on = true; chair.classList.add('dragging'); try { chair.setPointerCapture(e.pointerId); } catch (_) { } };
+      chair.onpointermove = (e) => { if (on) chair.style.left = pct(e.clientX) + '%'; };
+      chair.onpointerup = chair.onpointercancel = (e) => { if (!on) return; on = false; chair.classList.remove('dragging');
+        const x = parseFloat(chair.style.left); if (Math.abs(x - CHAIR_TO) < 11) finish(true); else Qabas.say('قرّبه أكثر من الجدّ.', 'point', 2500); };
+    });
     const nextBtn = (txt, fn) => { const b = h(`<div class="center mt"><button class="btn primary">${txt} <span class="arr">←</span></button></div>`); b.firstChild.onclick = fn; after.append(b); };
     const endAct = () => {
       confetti(); Qabas.say('مسرحية رائعة! هيّا نقيّم ما تعلّمناه منها.', 'cheer');
@@ -118,7 +136,7 @@ function L4(P) {
     };
     $('.th-start button', el).onclick = () => { $('.th-start', el).remove(); th.classList.add('open'); SFX.page(); setTimeout(() => runAct(0), REDUCED ? 0 : 1500); };
     $('#rep', el).onclick = () => { if (!th.classList.contains('open')) return; Audio2.stop(); runAct(cur); };
-    $('#skip', el).onclick = () => { Audio2.el.pause(); Audio2._end(); };
+    $('#skip', el).onclick = () => { if (th._chairDone) { th._chairDone(); return; } Audio2.el.pause(); Audio2._end(); };
   } });
   function mini(list, chair) {
     return `<div class="mini-stage">${chair ? (has('img/pp/chair.webp') ? '<img class="mini-chair img" src="img/pp/chair.webp" alt="">' : '<span class="mini-chair"></span>') : ''}${list.map(([w, p, x]) => `<img class="mp ${posed(w, p) ? '' : (POSE_FX[p] || '')}" src="${POSE(w, p)}" style="left:${x}%;--ph:${CAST[w].h * poseK(w, p)}%" alt="${CAST[w].name}">`).join('')}</div>`;

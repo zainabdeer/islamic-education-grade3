@@ -76,7 +76,24 @@ function L2(P) {
     $('.sb-prev', el).onclick = () => turn(k - 1);
     $('.sb-next', el).onclick = () => { if (k < STORY.length - 1) turn(k + 1); else finish(); };
     let sx = null; book.addEventListener('pointerdown', e => sx = e.clientX); book.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 60) turn(dx > 0 ? k + 1 : k - 1); });
-    set(0); wire();
+    const COVER_ART = 'img/l2_cover_book.webp'; /* رسمة الغلاف (Gemini) بأسلوب رسومات الكتاب */
+    /* افتتاحية: الكتاب مغلقٌ يأتي بنفسه مع لحنٍ هادئ، ثم ينفتح غلافه على أوّل صفحة من القصّة */
+    const intro = () => {
+      const cover = STORY[0];
+      book.classList.add('intro', 'closed'); busy = true;
+      pl.innerHTML = leftHTML(1); pr.innerHTML = rightHTML(1); k = 1;
+      const leaf = h(`<div class="leaf fwd sb-cover"><div class="face front">${has(COVER_ART) ? `<img class="sbc-art" src="${COVER_ART}" alt="غلاف كتاب قصّة سورة المسد">` : ''}<b class="sbc-title">${cover.title}</b></div><div class="face back pg pr">${rightHTML(1)}</div></div>`);
+      $('.spread', book).append(leaf);
+      $('.sb-prev', el).disabled = true; $('.sb-no', el).textContent = '';
+      SFX.tune();
+      const timers = [];
+      const done = () => { timers.forEach(clearTimeout); leaf.remove(); book.classList.remove('intro', 'closed', 'opening'); busy = false; k = 1; set(1); wire(); };
+      const open = () => { book.classList.add('opening'); book.classList.remove('closed'); leaf.classList.add('go'); SFX.paper(); timers.push(setTimeout(done, 1300)); };
+      timers.push(setTimeout(open, 2300));
+      /* لمسة على الكتاب تتخطّى الافتتاحية */
+      book.addEventListener('click', () => { if (!book.classList.contains('intro')) return; if (book.classList.contains('closed')) { timers.forEach(clearTimeout); timers.length = 0; open(); } }, { once: false });
+    };
+    if (REDUCED) { set(0); wire(); } else intro();
     const finish = () => { const box = $('.sb-after', el); if (box.childElementCount) { box.scrollIntoView({ behavior: 'smooth' }); return; }
       box.append(Graded({ id: 'l2f1', obj: 1, objKey: 'l2o1', title: 'ما سببُ نزول سورة المسد؟', levels: [
         { t: MCQ, q: 'مَن الذي قال للنبيّ ﷺ: تبًّا لك، ألهذا جمعتنا؟', options: ['أبو لهب', 'أبو بكر الصدّيق', 'النجاشيّ'], answer: 0,

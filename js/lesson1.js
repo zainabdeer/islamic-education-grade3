@@ -96,6 +96,7 @@ function L1(P) {
     termify(r);
     let n = 0; const holder = $('.hold', r);
     $$('.love-card', r).forEach(c => c.onclick = (e) => { if (e.target.closest('[data-term]') || c.classList.contains('lit')) return; c.classList.add('lit'); n++; $('.lit-count span', r).textContent = AR(n);
+      if (c.dataset.i === '1') hushVoice(c);
       if (n === 5) { Qabas.say('اكتشفتَ مظاهر المحبّة الخمسة. هيّا نصنّفها.', 'cheer'); holder.append(Graded({ id: 'l1f2', obj: 2, objKey: 'l1o2', title: 'كيف أحبّ الصحابةُ رسولَ الله ﷺ؟', onDone: after, levels: [
         { t: MCQ, noShuffle: true, cols: true, q: 'صح أم خطأ؟ كان الصحابة يرفعون أصواتهم عند رسول الله ﷺ.', options: ['صح', 'خطأ'], answer: 1,
           why: 'خطأ؛ كان الصحابة يتحدّثون مع رسول الله ﷺ بصوتٍ منخفض أدبًا وحبًّا.', back: 'اقرأ البطاقة الثانية مرّة أخرى.' },
@@ -106,12 +107,32 @@ function L1(P) {
       ] })); holder.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     });
   }
+  /* نشاط لمسي: «يتحدّثون معه بصوتٍ منخفض» — يُنزل الطالب مؤشّر الصوت حتى يصير الكلام هادئًا مؤدّبًا */
+  function hushVoice(card) {
+    if (card.parentElement.parentElement.querySelector('.hush')) return;
+    const kid = pickImg('img/yousef.png');
+    const w = h(`<div class="hush mt" role="group" aria-label="جرّب خفض الصوت">
+      <div class="hush-hd"><b>جرّب مع يوسف:</b> كان الصحابة يخفضون أصواتهم أدبًا. أنزِل مؤشّر الصوت حتى يصير كلام يوسف هادئًا.</div>
+      <div class="hush-row">${kid ? `<img class="hush-kid" src="${kid}" alt="يوسف">` : ''}<div class="hush-bubble"><span>السلامُ عليكم ورحمةُ الله</span></div></div>
+      <label class="hush-ctl"><span>صوتٌ مرتفع</span><input type="range" min="0" max="100" value="100" aria-label="مستوى الصوت"><span>صوتٌ هادئ</span></label></div>`);
+    card.parentElement.after(w);
+    const rng = $('input', w), bub = $('.hush-bubble', w); let done = false;
+    const set = () => { const v = +rng.value; w.style.setProperty('--v', v / 100); bub.classList.toggle('loud', v > 60);
+      if (v <= 15 && !done) { done = true; w.classList.add('ok'); SFX.ok(); Qabas.say('أحسنت! هكذا نتأدّب في الكلام، كما كان الصحابة مع رسول الله ﷺ.', 'cheer', 5000); } };
+    rng.oninput = set; set(); w.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
   function room3(r, after) {
     const my = [['أُصلّي وأُسلّم عليه كثيرًا', 'img/l1_my1.webp'], ['أتّبعه في عبادته', 'img/l1_my2.webp'], ['أُقلّده في أخلاقه', 'img/l1_my3.webp'], [`أستمع لسيرته ${SAW}`, 'img/l1_my4.webp'], [`أحبّ ${T('السُّنّة')} وأعمل بها`, 'img/l1_my5.webp']];
     r.innerHTML = `${narr('l1_d3', `وأنا أيضًا أحبّ رسولي محمّدًا ${SAW}. فكيف أُعبّر عن حبّي له؟`)}
+      <div class="lanterns mt"><div class="ln-hd"><b>أُصلّي على النبيّ ${SAW} فتضيء قناديل المسجد</b><small>اضغط الزرّ، وقُلها بلسانك في كلّ مرّة.</small></div>
+        <div class="ln-row" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<span class="ln" style="--i:${i}"><i class="ln-chain"></i><svg viewBox="0 0 40 70"><path class="ln-cap" d="M14 6h12l-2 6H16z"/><path class="ln-body" d="M10 14h20l4 10-4 30H10L6 24z"/><path class="ln-glass" d="M12 18h16l3 8-3 24H12l-3-24z"/><ellipse class="ln-flame" cx="20" cy="38" rx="4" ry="7"/><path class="ln-cap" d="M12 54h16l-3 6H15z"/></svg></span>`).join('')}</div>
+        <div class="center"><button class="btn honey ln-btn">اللهمّ صلِّ وسلِّم على نبيّنا محمّد</button><span class="ln-count">٠ / ٥</span></div></div>
       <div class="grid2 mt"><div class="card tint-honey"><h3>من مظاهر حبّي لرسولي ${SAW}</h3><ul class="my-list">${my.map(([t, im]) => `<li>${has(im) ? `<img src="${im}" alt="">` : '<i></i>'}<span>${t}</span></li>`).join('')}</ul></div>
         <div class="card tint-sage"><h3>أحبُّ ما يحبّه ${SAW}</h3><p>إذا أحببتُ رسولَ الله ${SAW} أحببتُ: <b>أصحابه</b> ومنهم أبو بكر ${T('الصِّدِّيق')}، و<b>أهل بيته</b> ومنهم فاطمة ${T('الزهراء')}، و<b>أخلاقه</b> ومنها الصدق والأمانة.</p></div></div>`;
     termify(r);
+    { let k = 0; const lns = $$('.ln', r), lb = $('.ln-btn', r);
+      lb.onclick = () => { if (k >= lns.length) return; lns[k].classList.add('lit'); SFX.tone([523, 587, 659, 698, 784][k], .9, .05); k++; $('.ln-count', r).textContent = `${AR(k)} / ٥`;
+        if (k === lns.length) { lb.disabled = true; lb.textContent = 'أضاءت القناديل كلّها'; $('.lanterns', r).classList.add('all'); Qabas.say('ما أجمل الصلاة على النبيّ ﷺ! أكثِر منها كلّ يوم.', 'cheer', 5000); } }; }
     r.append(Graded({ id: 'l1f3', obj: 3, objKey: 'l1o3', title: 'كيف أُعبّر عن حبّي لرسولي ﷺ؟', onDone: () => { after(); toast('فتحتَ الأبواب الثلاثة.'); }, levels: [
       { t: MCQ, q: 'بأيّ هذه الأعمال يُعبّر المسلم عن حبّه لرسول الله ﷺ؟', options: ['الصلاة والسلام عليه', 'النوم وقتَ الصلاة', 'الكذب على الأصدقاء'], answer: 0,
         why: 'من مظاهر حبّ الرسول ﷺ أن نُكثر من الصلاة والسلام عليه.', back: 'راجع بطاقة <b>من مظاهر حبّي لرسولي ﷺ</b>.' },

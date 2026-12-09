@@ -55,11 +55,15 @@ img{max-width:100%;display:block}
 .page-inner{position:relative;z-index:1;padding:34px clamp(18px,4vw,58px) 44px}
 
 /* تقليب الصفحة: الصفحة القديمة ترتفع من حافتها اليسرى وتنقلب نحو الكعب الأيمن */
-.page.leaf{z-index:6;pointer-events:none;transform-origin:right center;backface-visibility:hidden;will-change:transform}
-.page.leaf-fwd{animation:leafFwd .8s cubic-bezier(.5,.05,.3,1) forwards}
-.page.leaf-fwd::after{width:100%;background:linear-gradient(90deg,rgba(47,62,70,0),rgba(47,62,70,.35));opacity:0;animation:leafShade .8s forwards}
-.page.leaf-back{position:relative;z-index:6;animation:leafBack .8s cubic-bezier(.5,.05,.3,1) both}
-.page.leaf-under{z-index:1}
+.page.turn{z-index:6;pointer-events:none;transform-origin:right center;backface-visibility:hidden;will-change:transform}
+.page.turn-fwd{animation:leafFwd .8s cubic-bezier(.5,.05,.3,1) forwards}
+.page.turn-fwd::after{width:100%;background:linear-gradient(90deg,rgba(47,62,70,0),rgba(47,62,70,.22));opacity:0;animation:leafShade .8s forwards}
+/* الرجوع: الصفحة الحالية ترتفع من حافتها اليمنى وتنقلب نحو اليسار، بلا ظلّ ثقيل
+   (كان اسم الصنف leaf يتعارض مع ضلفة باب المسجد فيأخذ نقشها وظلّها الداكن) */
+.page.turn{box-shadow:0 4px 14px rgba(47,62,70,.06)}
+.page.turn-bwd{transform-origin:left center;animation:leafBwd .8s cubic-bezier(.5,.05,.3,1) forwards}
+.page.turn-bwd::after{left:0;right:auto;width:100%;background:linear-gradient(270deg,rgba(47,62,70,0),rgba(47,62,70,.22));opacity:0;animation:leafShade .8s forwards}
+@keyframes leafBwd{0%{transform:rotateY(0)}100%{transform:rotateY(-178deg)}}
 @keyframes leafFwd{0%{transform:rotateY(0)}100%{transform:rotateY(178deg)}}
 @keyframes leafBack{0%{transform:rotateY(178deg)}100%{transform:rotateY(0)}}
 @keyframes leafShade{60%{opacity:1}100%{opacity:1}}
@@ -204,7 +208,7 @@ p{font-size:19px;line-height:1.95;margin:0 0 12px}
 .ch-no{position:absolute;bottom:16px;right:16px;width:78px;height:78px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font-family:var(--f-head);font-weight:800;font-size:34px;line-height:1;box-shadow:var(--shadow)}
 .ch-no small{font-size:12px;font-family:var(--f-ui);color:var(--slate-2)}
 .chapter.tone-coral .ch-art{box-shadow:0 0 0 8px var(--coral-l),var(--shadow-l)}.chapter.tone-honey .ch-art{box-shadow:0 0 0 8px var(--honey-l),var(--shadow-l)}
-.chapter.tone-sage .ch-art{box-shadow:0 0 0 8px var(--sage-l),var(--shadow-l)}.chapter.tone-slate .ch-art{box-shadow:0 0 0 8px #DCE3E6,var(--shadow-l)}
+.chapter.tone-sage .ch-art{box-shadow:0 0 0 8px var(--sage-l),var(--shadow-l)}.chapter.tone-sage .ch-art img{object-position:9% center}.chapter.tone-slate .ch-art{box-shadow:0 0 0 8px #DCE3E6,var(--shadow-l)}
 .ch-text h1{margin-top:10px}
 .path{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .path span{font-size:14px;font-weight:700;background:var(--paper-2);border-radius:999px;padding:6px 12px;color:var(--slate-2)}
@@ -906,10 +910,13 @@ table.rubric td:first-child{text-align:right;font-weight:800}
 @media (max-width:600px){.pp-data dl{font-size:15px}.pp-data dd{font-size:15px}.pp-data dt{font-size:12px}.pp-pick button{font-size:14px}}
 
 /* سحب قَبَس */
-.qabas .lantern{cursor:grab;touch-action:none}
+.qabas .lantern{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.qabas .lantern img{-webkit-user-drag:none;pointer-events:none}
 .qabas.dragging .lantern{cursor:grabbing;animation:none;transform:scale(1.08)}
 .qabas.dragging .bubble{opacity:0!important}
-.qabas.snap{transition:left .35s var(--ease),top .35s var(--ease)}
+.qabas{will-change:transform}
+.qabas.dragging{transition:none}
+.qabas.snap{transition:transform .6s cubic-bezier(.34,1.45,.5,1)}
+.qabas.on-top .bubble{bottom:auto;top:44px}
 .qabas.on-left{flex-direction:row}
 .qabas.on-left .bubble{border-radius:20px 20px 20px 4px;transform-origin:bottom left}
 
@@ -1029,3 +1036,117 @@ html,body{overflow-x:clip}
 body:has(.page.hero-page) .qabas{display:none}
 @media (max-width:900px) and (orientation:portrait),(max-width:700px){.hero-title{font-size:clamp(38px,11vw,60px)}}
 @media (max-width:900px) and (orientation:portrait),(max-width:700px){.hero-txt{width:100%;right:0;left:0}.hero-kicker{font-size:14px;padding:10px 16px 6px}}
+
+/* ===== كيف أستخدم الموقع؟ — كلّ تعليمة بجانب شكل زرّها الحقيقيّ ===== */
+.howto{background:#fff;border-radius:26px;padding:22px clamp(16px,3vw,30px) 14px;box-shadow:var(--shadow-s);border:2px dashed var(--honey-l)}
+.howto h3{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.howto h3 .ic-img{width:34px;height:34px}
+.howto-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:34px}
+.ht-row{display:flex;align-items:center;gap:16px;padding:13px 0;border-bottom:1px dashed rgba(47,62,70,.12);animation:rise .5s var(--ease) both;animation-delay:calc(var(--k) * 60ms + .2s)}
+.howto-list .ht-row:nth-last-child(-n+2){border-bottom:0}
+.ht-demo{flex:none;width:150px;min-height:64px;display:grid;place-items:center;background:var(--cream);border-radius:18px;pointer-events:none}
+.ht-demo{--s:.88}.ht-demo > *{transform:scale(var(--s));cursor:default}
+.ht-demo .say{width:46px;height:46px}.ht-demo .say .ic-img{width:28px;height:28px}
+.ht-demo .btn{white-space:nowrap;box-shadow:var(--shadow-s)}
+.ht-demo .tb-btn .ic-img{width:22px;height:22px}
+.ht-demo .term{font-size:19px}
+.ht-demo .g-nav{display:flex;gap:8px}
+.ht-demo .nav-btn{height:42px;padding:0 16px}
+.ht-demo .g-lantern{height:60px;width:auto}
+.ht-txt{display:flex;flex-direction:column;gap:2px;line-height:1.6}
+.ht-txt strong{font-size:18px;font-family:var(--f-head)}
+.ht-txt span{font-size:16px;color:var(--slate-2)}
+.ht-row:hover .ht-demo > *{animation:htWiggle .5s var(--spring)}
+@keyframes htWiggle{40%{transform:scale(calc(var(--s) + .1)) rotate(-3deg)}100%{transform:scale(var(--s))}}
+@media (max-width:860px){.howto-list{grid-template-columns:1fr}.howto-list .ht-row:nth-last-child(2){border-bottom:1px dashed rgba(47,62,70,.12)}.ht-demo{width:124px;--s:.74}}
+
+/* ===== افتتاحية الكتاب القصصي (سورة المسد): يأتي مغلقًا ثم ينفتح غلافه ===== */
+.sbook.intro{animation:sbArrive 1.9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sbArrive{0%{opacity:0;transform:translateY(80px) scale(.6) rotate(-7deg)}55%{opacity:1;transform:translateY(-10px) scale(1.02) rotate(1.2deg)}100%{opacity:1;transform:none}}
+.sbook-stage:has(.sbook.intro){overflow:hidden}
+.sbook.intro .spread{z-index:1;transition:transform .95s cubic-bezier(.45,.05,.3,1),background-color .7s,box-shadow .7s}
+.sbook.intro .spread > .pg,.sbook.intro .spine{transition:opacity .6s .25s}
+.sbook.closed .spread{transform:translateX(25%);background-color:transparent;box-shadow:none}
+.sbook.closed .spread > .pg,.sbook.closed .spine{opacity:0}
+.sbook.intro::before{content:"";position:absolute;inset:-10% 18%;z-index:0;pointer-events:none;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,221,140,.75),rgba(255,221,140,.25) 55%,transparent);animation:cvGlow 2.4s ease-in-out infinite alternate;transition:opacity .8s}
+.sbook.opening::before{opacity:0}
+@keyframes cvGlow{from{transform:scale(.92);opacity:.7}to{transform:scale(1.06);opacity:1}}
+.sbook-stage:has(.sbook.intro) .sb-nav{opacity:.35;pointer-events:none;transition:opacity .4s}
+.sb-cover{z-index:6;cursor:pointer;transition:transform 1.2s cubic-bezier(.45,.05,.3,1)!important}
+/* لمعةٌ ذهبيّة تمرّ على الغلاف وهو مغلق (لا نحرّك الغلاف نفسه حتى يعمل انتقال الفتح) */
+.sb-cover .face.front::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,236,180,.35) 48%,transparent 60%);background-size:250% 100%;background-position:120% 0;opacity:0}
+.sbook.closed .sb-cover .face.front::before{opacity:1;animation:cvShine 2.2s ease-in-out .8s infinite}
+@keyframes cvShine{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+.sb-cover .face.front{border-radius:12px 4px 4px 12px;overflow:hidden;background:#1F3B4D;box-shadow:inset -14px 0 22px rgba(0,0,0,.3),0 18px 40px rgba(40,25,10,.45)}
+.sb-cover .face.front::after{display:none}
+.sbook.closed .sb-cover .face.front{box-shadow:inset -14px 0 22px rgba(0,0,0,.3),5px 5px 0 -1px #F3E6D6,9px 9px 0 -2px #E4D2B8,0 22px 44px rgba(40,25,10,.5)}
+.sbc-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* العنوان مكتوبٌ على اللوحة الذهبية في أسفل الرسمة */
+.sbc-title{position:absolute;left:50%;top:79%;transform:translate(-50%,-50%);width:38%;text-align:center;z-index:1;font-family:var(--f-head);font-weight:800;
+  font-size:clamp(13px,1.9vw,27px);line-height:1.2;color:#4A2E12;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+@media (max-width:760px){.sbook.closed .spread{transform:none}.sb-cover{left:10px!important;right:10px;width:auto!important}.sbook.intro::before{inset:-6% 4%}}
+@media (prefers-reduced-motion:reduce){.sbook.intro,.sbook.closed .sb-cover .face.front::before{animation:none}}
+
+/* ===== مسرح الدمى: سحب الكرسي إلى الجدّ ===== */
+.prop.chair.drag-me{z-index:5;cursor:grab;touch-action:none;pointer-events:auto;animation:chairCall 1.4s ease-in-out infinite}
+.prop.chair.drag-me img{filter:drop-shadow(0 0 10px rgba(246,189,96,.95)) drop-shadow(0 0 22px rgba(246,189,96,.6));-webkit-user-drag:none;user-select:none}
+.prop.chair.dragging{cursor:grabbing;transition:none;animation:none;transform:translateX(-50%) translateY(-6px) rotate(-3deg)}
+@keyframes chairCall{50%{transform:translateX(-50%) translateY(-5px)}}
+.chair-target{position:absolute;bottom:-3%;width:20%;height:9%;transform:translateX(-50%);border:3px dashed rgba(246,213,140,.9);border-radius:50%;background:rgba(246,189,96,.16);animation:cvGlow 1.2s ease-in-out infinite alternate;pointer-events:none}
+
+/* ===== الدرس الأول: خفض الصوت أدبًا ===== */
+.hush{--v:1;background:#fff;border-radius:22px;padding:16px 20px;box-shadow:var(--shadow-s);border:2px dashed var(--sage-l);animation:rise .5s var(--ease) both}
+.hush-hd{font-size:17px;line-height:1.8}
+.hush-row{display:flex;align-items:flex-end;gap:14px;min-height:150px;margin-top:8px}
+.hush-kid{height:140px;width:auto;flex:none}
+.hush-bubble{position:relative;background:var(--paper);border-radius:22px 22px 22px 6px;padding:12px 18px;margin-bottom:70px;box-shadow:var(--shadow-s);
+  font-weight:800;color:color-mix(in srgb,var(--coral-d) calc(var(--v) * 100%),var(--sage-d));font-size:calc(17px + var(--v) * 22px);transition:font-size .15s,color .2s}
+.hush-bubble.loud{animation:shout .18s linear infinite;box-shadow:0 0 0 3px var(--coral-l),var(--shadow-s)}
+.hush-bubble.loud::after{content:"!!";position:absolute;top:-14px;left:-10px;font-size:22px;color:var(--coral-d)}
+@keyframes shout{25%{transform:translate(1px,-1px) rotate(.6deg)}75%{transform:translate(-1px,1px) rotate(-.6deg)}}
+.hush-ctl{display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px;color:var(--slate-2);margin-top:4px}
+.hush-ctl input{flex:1;height:44px;accent-color:var(--sage-d);cursor:pointer;direction:ltr}
+.hush.ok{border-color:var(--sage);background:linear-gradient(180deg,#F3FAF7,#fff)}
+.hush.ok .hush-bubble{box-shadow:0 0 0 3px var(--sage-l),var(--shadow-s)}
+.hush.ok .hush-bubble::before{content:"✓";position:absolute;top:-12px;right:-10px;width:26px;height:26px;border-radius:50%;background:var(--sage-d);color:#fff;font-size:15px;display:grid;place-items:center}
+@media (max-width:640px){.hush-kid{height:100px}.hush-row{min-height:110px}.hush-bubble{margin-bottom:40px;font-size:calc(15px + var(--v) * 14px)}}
+
+/* ===== الدرس الأول: قناديل الصلاة على النبيّ ﷺ ===== */
+.lanterns{background:linear-gradient(180deg,#1E3A4C,#2F5566);border-radius:24px;padding:16px 18px 18px;color:#F7EDE2;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.lanterns::before{content:"";position:absolute;left:0;right:0;bottom:0;height:46%;pointer-events:none;opacity:.5;
+  background:radial-gradient(60% 100% at 50% 100%,rgba(0,0,0,.25),transparent),repeating-linear-gradient(90deg,transparent 0 14%,rgba(0,0,0,.14) 14% 15%)}
+.ln-hd{text-align:center;position:relative}.ln-hd b{display:block;font-size:19px;font-family:var(--f-head)}.ln-hd small{font-size:14px;opacity:.8}
+.ln-row{display:flex;justify-content:center;gap:clamp(10px,4vw,44px);height:150px;position:relative}
+.ln{position:relative;width:48px;display:flex;flex-direction:column;align-items:center;transform-origin:top center;animation:lnSway 3.2s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.6s)}
+.ln:nth-child(even){margin-top:18px}
+.ln-chain{width:2px;height:34px;background:linear-gradient(#C9A04A,#8a6a2a)}
+.ln svg{width:46px;height:80px;overflow:visible}
+.ln .ln-cap,.ln .ln-body{fill:#B8862F}.ln .ln-glass{fill:#3B4D57;transition:fill .5s}.ln .ln-flame{fill:#6b5a3a;transition:fill .4s,filter .4s}
+.ln.lit .ln-glass{fill:#FFE6A3}.ln.lit .ln-flame{fill:#FFB238;filter:drop-shadow(0 0 6px #FFD36E)}
+.ln.lit svg{filter:drop-shadow(0 0 16px rgba(255,205,110,.85));animation:lnOn .6s var(--spring)}
+@keyframes lnOn{from{transform:scale(.8)}}
+@keyframes lnSway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.lanterns .center{position:relative;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.ln-count{font-weight:800;color:#F6D58C}
+.lanterns.all{background:linear-gradient(180deg,#2A4A5C,#4B6E73);transition:background 1s}
+
+/* ===== الدرس الثالث: صُرّة المهاجر ===== */
+.pack{background:linear-gradient(180deg,#FFF7E8,#fff);border-radius:22px;padding:14px 16px;border:2px dashed var(--honey-l);margin-bottom:12px}
+.pack-hd b{display:block;font-size:18px;font-family:var(--f-head)}.pack-hd small{font-size:15px;color:var(--slate-2)}
+.pack-row{display:flex;align-items:center;gap:16px;margin-top:10px}
+.pack-items{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pk{display:flex;align-items:center;gap:8px;border:0;background:#fff;border-radius:16px;padding:8px 10px;box-shadow:var(--shadow-s);font:inherit;font-weight:800;font-size:15px;color:var(--slate);cursor:grab;touch-action:none;user-select:none;transition:transform .25s var(--spring),opacity .35s}
+.pk svg{width:44px;height:44px;flex:none;pointer-events:none}
+.pk.drag{transition:none;cursor:grabbing;z-index:10;position:relative;box-shadow:var(--shadow)}
+.pk.in{opacity:.25;transform:scale(.85);cursor:default}
+.pk.no{animation:shout .12s linear 4;box-shadow:0 0 0 3px var(--coral-l)}
+.bundle{flex:none;width:130px;text-align:center;transition:transform .2s}
+.bundle svg{width:100%;height:auto;overflow:visible}
+.b-cloth{fill:#C8874A;stroke:#8A5530;stroke-width:3}.b-top{fill:#D6985A}.b-fold{stroke:#F2D3A2;stroke-width:4;opacity:.7}.b-knot{fill:none;stroke:#6E4524;stroke-width:6;stroke-linecap:round}.b-knot.thin{stroke-width:3.5}
+.bundle.hover{transform:scale(1.08)}.bundle.hover .b-cloth{fill:#D99A5C}
+.bundle.bump{animation:bump .5s var(--spring)}
+.b-n{display:block;font-size:15px;color:#7a4f10}
+.pack.ready{border-color:var(--sage);background:linear-gradient(180deg,#F3FAF7,#fff)}
+.pack.ready .bundle svg{filter:drop-shadow(0 0 10px rgba(132,165,157,.7))}
+@media (max-width:560px){.pack-row{flex-direction:column-reverse}.pack-items{width:100%}}
