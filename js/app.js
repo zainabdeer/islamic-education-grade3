@@ -574,7 +574,7 @@ function go(i, dir = 1) {
     i = pageIndex('l1-gates');
     if (cur === i && $('#book .page')) { history.replaceState(null, '', '#l1-gates'); return; }
   }
-  Audio2.stop(); $('body > .modal').forEach(m => m.remove()); $('.pop-term') && $('.pop-term').classList.remove('show');
+  Audio2.stop(); $$('body > .modal').forEach(m => m.remove()); $('.pop-term') && $('.pop-term').classList.remove('show');
   const book = $('#book'), old = $('.page', book), first = !old;
   window.scrollTo(0, 0);
   cur = i; const P = PAGES[i];
