@@ -3,10 +3,10 @@
 
 /* ===== كشّاف المصطلحات ===== */
 const GLOSSARY = [
-  { t: 'الإيمان', d: 'التصديقُ بالقلب، والقولُ باللسان، والعملُ بالجوارح.', l: 'أُحبُّ الرسولَ ﷺ' },
+  { t: 'الإيمان', d: 'أن نؤمن بقلوبنا، ونقول بألسنتنا ما نؤمن به، ويظهر إيماننا في أعمالنا.', l: 'أُحبُّ الرسولَ ﷺ' },
   { t: 'كمال الإيمان', d: 'أن يكونَ إيمانُ المسلم تامًّا، ومن علاماته أن يكون الرسولُ ﷺ أحبَّ إليه من الناس جميعًا.', l: 'أُحبُّ الرسولَ ﷺ' },
   { t: 'الصحابة', d: 'مَن لَقُوا النبيَّ ﷺ مؤمنين به، وماتوا على الإسلام، رضي الله عنهم.', l: 'أُحبُّ الرسولَ ﷺ' },
-  { t: 'السُّنّة', d: 'ما ورد عن النبيّ ﷺ من قولٍ أو فعلٍ أو تقرير.', l: 'أُحبُّ الرسولَ ﷺ' },
+  { t: 'السُّنّة', d: 'ما قاله النبيّ ﷺ أو فعله أو وافق عليه.', l: 'أُحبُّ الرسولَ ﷺ' },
   { t: 'الصِّدِّيق', d: 'لقبُ أبي بكرٍ رضي الله عنه؛ لكثرة تصديقه للنبيّ ﷺ.', l: 'أُحبُّ الرسولَ ﷺ' },
   { t: 'الزهراء', d: 'لقبُ فاطمةَ بنتِ رسول الله ﷺ ورضي الله عنها.', l: 'أُحبُّ الرسولَ ﷺ' },
   { t: 'يَفْدونه بأرواحهم', d: 'يُقدّمون أنفسَهم لحمايته ﷺ من كلّ أذى.', l: 'أُحبُّ الرسولَ ﷺ' },
@@ -33,16 +33,16 @@ const GLOSSARY = [
 const T = (word, term) => `<span data-term="${term || word}">${word}</span>`;
 const SAW = 'ﷺ';
 
-/* ===== الدروس والأهداف (٣ أهداف لكلّ درس كحدّ أقصى) ===== */
+/* ===== الدروس والأهداف (الأهداف القابلة للقياس) ===== */
 const LESSONS = {
   1: { title: 'أُحِبُّ الرسولَ ﷺ', domain: 'المجال الأول: العقيدة', mode: 'أبواب المحبّة: جولة في المسجد النبويّ', ic: 'mosque', img: ['img/l1_cover.webp', 'img/l1_mosque.webp'], first: 'l1-open', tone: 'coral',
-    obj: ['أن يبيّنَ الطالبُ أسبابَ حبّ المسلمين لرسولهم ﷺ، مستدلًّا بالحديث الشريف.', 'أن يتعرّفَ أبرزَ مظاهر حبّ الصحابة رضي الله عنهم للرسول ﷺ.', 'أن يستنتجَ أبرزَ مظاهر حبّ المسلمين للرسول ﷺ، ويختارَ منها ما يطبّقه في حياته.'] },
+    obj: ['أن يذكرَ التلميذُ سببين لمحبّة الرسول ﷺ، ويستدلَّ بالحديث الشريف على وجوب محبّته.', 'أن يذكرَ التلميذُ مظهرين من مظاهر محبّة الصحابة للرسول ﷺ.', 'أن يقترحَ التلميذُ ثلاثة أعمالٍ تُعبّر عن محبّته للرسول ﷺ ويمكنه تطبيقها في أسبوعه.'] },
   2: { title: 'سُورةُ المَسَد', domain: 'المجال الثاني: السيرة النبوية', mode: 'كتابٌ قصصيّ مصوّر ومِحراب التلاوة', ic: 'quran', img: ['img/l2_cover.webp', 'img/l2_p4.webp'], first: 'l2-open', tone: 'honey',
-    obj: ['أن يوضّحَ الطالبُ سببَ نزول سورة المسد.', 'أن يتلوَ سورةَ المسد تلاوةً صحيحة محاكيًا النموذج، ويحفظَها.', 'أن يبيّنَ معانيَ كلمات السورة، ومعناها الإجمالي.'] },
+    obj: ['أن يشرحَ التلميذُ سببَ نزول سورة المسد في جملتين أو ثلاث.', 'أن يتلوَ التلميذُ آياتِ سورة المسد الخمس من حفظه، مراعيًا صحّة النطق والوقف عند نهايات الآيات.', 'أن يفسّرَ التلميذُ ثلاث مفرداتٍ من سورة المسد، ويلخّصَ معناها العامّ بجملةٍ من صياغته.'] },
   3: { title: 'الهِجْرةُ إلى الحَبَشة', domain: 'المجال الثاني: السيرة النبوية', mode: 'رحلةٌ على الخريطة وجواز سفر المهاجر', ic: 'ship', img: ['img/l3_cover.webp', 'img/l3_st5.webp'], first: 'l3-open', tone: 'sage',
-    obj: ['أن يرتّبَ الطالبُ أحداثَ الهجرة إلى الحبشة ترتيبًا صحيحًا.', 'أن يذكرَ سببَ الهجرة إلى الحبشة، وموقفَ النجاشي من المسلمين.'] },
+    obj: ['أن يرتّبَ التلميذُ الأحداثَ الرئيسة للهجرة إلى الحبشة وفق تسلسلها الزمني.', 'أن يذكرَ التلميذُ سببَ الهجرة إلى الحبشة ويصفَ موقفَ النجاشيّ من المسلمين.', 'أن يستخلصَ التلميذُ عبرةً واحدةً من الهجرة إلى الحبشة ويذكرَ موقفًا من الرحلة يدلّ عليها.'] },
   4: { title: 'تقديرُ الكبير', domain: 'المجال الثالث: الأخلاق والتهذيب', mode: 'مسرح الدُّمى', ic: 'theatre', img: ['img/l4_cover.webp', 'img/l4_stage.webp'], first: 'l4-open', tone: 'slate',
-    obj: ['أن يعدّدَ الطالبُ أبرزَ مظاهر تقدير الصغير للكبير.', 'أن يميّزَ التصرّفَ الصحيح من الخاطئ في مواقف التعامل مع الكبير.', 'أن يلتزمَ بتقدير الكبير في حياته اليومية، ويحفظَ الحديث الشريف الدالّ عليه.'] },
+    obj: ['أن يعدّدَ التلميذُ ثلاثةَ مظاهرَ لتقدير الكبير.', 'أن يميّزَ التلميذُ بين التصرّف الصحيح والخاطئ في مواقف مصوّرة من مسرح الدُّمى.', 'أن يكتبَ التلميذُ حديثَ توقير الكبير كاملًا من حفظه.', 'أن يقترحَ التلميذُ تصرّفًا يُظهر تقدير الكبير في موقفٍ يوميّ، ويشرحَ صلته بالحديث الشريف.'] },
 };
 const limg = (n) => pickImg(...LESSONS[n].img);
 function objBlock(n) { return `<ol class="objectives">${LESSONS[n].obj.map((o, i) => `<li class="obj ${Store.d.obj['l' + n + 'o' + (i + 1)] ? 'ok' : ''}" data-obj="l${n}o${i + 1}"><span class="n">${AR(i + 1)}</span><span class="t">${o}</span><span class="done" aria-label="تحقّق"></span></li>`).join('')}</ol>`; }
@@ -56,7 +56,7 @@ function opener(n) {
       <div class="ch-art">${limg(n) ? `<img src="${limg(n)}" alt="">` : ''}<span class="ch-no"><small>الدرس</small>${AR(n)}</span></div>
       <div class="ch-text"><span class="chip ${L.tone}">${L.domain}</span><h1>${L.title}</h1><p class="lead">${L.mode}</p>
         <h3 class="mt">${ic('target')}ماذا سأتعلّم في هذا الدرس؟</h3>${objBlock(n)}
-        <div class="path"><span>بعد كلّ هدف: تقويم تكوينيّ قصير</span><span>في النهاية: تحدٍّ ختاميّ واحد</span><span>ثمّ: نشاطٌ إثرائيّ إبداعيّ</span></div>
+        <div class="path"><span>أثناء الدرس: تقويم تكوينيّ</span><span>في النهاية: تحدٍّ ختاميّ واحد</span><span>ثمّ: نشاطٌ إثرائيّ إبداعيّ</span></div>
         <div class="row mt"><button class="btn primary" onclick="next()">هيّا نبدأ <span class="arr">←</span></button></div></div></div>`;
   };
 }
@@ -88,29 +88,33 @@ function buildPages() {
     const guide = [
       [`<span class="say">${ic('sound') || '<i class="bars"><b></b><b></b><b></b></i>'}</span>`, 'أستمع', 'أضغط زرّ الصوت لأسمع الراوي، وأضغطه مرّة أخرى لأوقفه.'],
       ['<span class="btn primary small">تحقّق من إجابتي</span>', 'أتحقّق', 'بعد كلّ نشاط أضغط هذا الزرّ لأعرف هل إجابتي صحيحة.'],
-      ['<span class="btn ghost small">مساعدة</span>', 'أطلب تلميحًا', 'إذا احترتُ أضغط «مساعدة»، ويمكنني المحاولة أكثر من مرّة.'],
+      ['<span class="btn ghost small">حاول مرة أخرى</span>', 'أستفيد من التلميح', 'إذا أخطأتُ، أقرأ التلميح، ثم أضغط «حاول مرة أخرى».'],
       [`<span class="tb-btn stars-pill">${ic('star') || '<i class="star-css"></i>'}<b>٣</b></span>`, 'أجمع النجوم', 'أحصل على نجمة عن كلّ نشاط أُنجزه إنجازًا صحيحًا.'],
       ['<span class="term">الهِجْرة</span>', 'أعرف المعنى', 'الكلمة الملوّنة التي تحتها نقاط أضغطها فيظهر معناها.'],
       ['<span class="g-nav"><span class="nav-btn prev"><span class="arr">→</span></span><span class="nav-btn next"><span class="arr">←</span></span></span>', 'أقلّب الصفحات', 'زرّا «التالي» و«السابق» في الأسفل، أو أسهم لوحة المفاتيح.'],
-      [`<span class="tb-btn">${ic('toc')}<span>الفهرس</span></span>`, 'أنتقل إلى درس', 'من «الفهرس» في الأعلى أختار أيّ درس أريده.'],
+      [`<span class="tb-btn">${ic('toc')}<span>فهرس الحقيبة</span></span>`, 'أنتقل إلى درس', 'من «فهرس الحقيبة» في الأعلى أختار أيّ درس أريده.'],
       [`<img class="g-lantern" src="${LANTERN('point')}" alt="">`, 'قَبَس يرشدني', 'أضغطه ليكلّمني، وأسحبه إلى أيّ طرفٍ من الشاشة.']];
     el.innerHTML = `<div class="welcome"><div class="wl-lantern"><img src="${LANTERN('wave')}" alt="قَبَس"></div>
       <div><h1>أهلًا بك يا صديقي</h1>
       ${narr('a_welcome', 'أنا <b>قَبَس</b>، الفانوس الصغير، وسأرافقك مع <b>مريم</b> و<b>يوسف</b> في رحلةٍ جميلة، نتعلّم فيها محبّةَ رسولِنا محمّدٍ ﷺ، ونسمع قصصًا من سيرته، ونتخلّق بأخلاقه.')}
       <div class="kids">${has('img/maryam.png') ? '<img src="img/maryam.png" alt="مريم">' : ''}${has('img/yousef.png') ? '<img src="img/yousef.png" alt="يوسف">' : ''}</div></div></div>
+      <section class="card tint-honey mt2" aria-labelledby="unitJourney">
+        <h2 id="unitJourney">مقدّمة الوحدة: قَبَسٌ من هَدْيِهِ ﷺ</h2>
+        <p>نبدأ بمحبّة رسول الله ﷺ، ثم نقرأ سورة المسد ونتعرّف كيف صبر على الأذى. وفي رحلة الهجرة إلى الحبشة نرى كيف صبر أصحابُه وحافظوا على أخلاقهم. ونختم بتطبيق ما تعلّمناه في موقف قريب من حياتنا: كيف نُقدّر الكبير؟</p>
+      </section>
       <section class="howto mt2"><h3>${ic('hint')}كيف أستخدم الموقع؟</h3>
       <ol class="howto-list">${guide.map(([demo, t, d], k) => `<li class="ht-row" style="--k:${k}"><span class="ht-demo" aria-hidden="true">${demo}</span><span class="ht-txt"><strong>${t}</strong><span>${d}</span></span></li>`).join('')}</ol></section>`;
   } });
   /* ---------- الفهرس ---------- */
-  P.push({ id: 'toc', title: 'فهرس الدروس', tip: 'اختر الدرس الذي تريد أن تبدأ به.', pose: 'point', render: (el) => {
+  P.push({ id: 'toc', title: 'فهرس الحقيبة', tip: 'اختر الدرس الذي تريد أن تبدأ به.', pose: 'point', render: (el) => {
     const prog = (n) => { const ids = ACT_IDS[n]; const d = ids.filter(i => Store.d.stars[i]).length; return Math.round(100 * d / ids.length); };
-    el.innerHTML = `<div class="section-head"><h1>فهرس الدروس</h1><span class="chip">٤ دروس • ٣ مجالات</span></div>
+    el.innerHTML = `<div class="section-head"><h1>فهرس الحقيبة</h1><span class="chip">٤ دروس • ٣ مجالات</span></div>
       <p class="lead">اضغط على أيّ درس للانتقال إليه. يمتلئ الشريط كلّما أنجزتَ أنشطة الدرس.</p>
       <div class="toc-grid">${[1, 2, 3, 4].map(n => { const L = LESSONS[n]; return `
         <button class="toc-card tone-${L.tone}" onclick="go('${L.first}')"><div class="ph" ${limg(n) ? `style="background-image:url('${limg(n)}')"` : ''}><span class="num">${AR(n)}</span></div>
           <div class="body"><span class="chip ${L.tone}">${L.domain}</span><h3>${L.title}</h3><div class="mode">${L.mode}</div>
           <div class="prog" aria-label="نسبة الإنجاز"><i style="width:${prog(n)}%"></i></div></div></button>`; }).join('')}</div>
-      <div class="toc-extra"><button class="btn ghost" onclick="go('finale')">${ic('medal')}الخاتمة وشهادة الإتمام</button><button class="btn ghost" onclick="go('glossary')">${ic('glossary')}كشّاف المصطلحات</button><button class="btn ghost" onclick="go('refs')">${ic('toc')}المصادر والمراجع</button></div>`;
+      <div class="toc-extra"><button class="btn ghost" onclick="go('welcome', -1)">${ic('book')}مقدّمة الوحدة</button><button class="btn ghost" onclick="go('finale')">${ic('medal')}الخاتمة وشهادة الإتمام</button><button class="btn ghost" onclick="go('glossary')">${ic('glossary')}كشّاف المصطلحات</button><button class="btn ghost" onclick="go('refs')">${ic('toc')}المصادر والمراجع</button></div>`;
   } });
 
   L1(P); L2(P); L3(P); L4(P);

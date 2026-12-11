@@ -305,8 +305,10 @@ function Activity(cfg, bodyEl, api) {
     } else {
       state('wrong'); SFX.no();
       const part = r.total > 1 ? `<span class="score">أجبتَ إجابةً صحيحة عن ${AR(r.got)} من ${AR(r.total)}</span>` : '';
-      fb.className = 'feedback bad show'; fb.innerHTML = `<b class="t">${r.got > 0 && r.total > 1 ? 'إجابتك صحيحة جزئيًّا' : 'الإجابة غير صحيحة'}</b>${part}${cfg.whyWrong || 'راجع العلامات الحمراء، ثم حاول مرة أخرى.'}${cfg.back ? `<span class="back">${cfg.back}</span>` : ''}`;
-      rs.hidden = sh.hidden = false; Qabas.say('لا بأس! انظر إلى العلامات الحمراء، ثم اضغط «حاول مرة أخرى».', 'think', 5500);
+      const clue = api.clue?.();
+      const guidance = clue ? `<span class="back">${clue.html || ''}</span>` : (cfg.back ? `<span class="back">${cfg.back}</span>` : '');
+      fb.className = 'feedback bad show'; fb.innerHTML = `<b class="t">${r.got > 0 && r.total > 1 ? 'إجابتك صحيحة جزئيًّا' : 'الإجابة غير صحيحة'}</b>${part}${cfg.whyWrong || 'راجع العلامات الحمراء، ثم حاول مرة أخرى.'}${guidance}`;
+      rs.hidden = sh.hidden = false; Qabas.say(clue?.speech || 'لا بأس! انظر إلى العلامات الحمراء، ثم اضغط «حاول مرة أخرى».', 'think', 7500);
     }
   };
   rs.onclick = () => { if (box.dataset.state === 'revealed') api.reset(); else api.clear(); state('answering'); fb.className = 'feedback'; rs.hidden = sh.hidden = true; };
@@ -335,6 +337,7 @@ function MCQ(cfg) {
   opts.forEach(o => { const b = h(`<button class="opt" role="radio" aria-checked="false"><span class="mark"></span><span>${o.t}</span></button>`); b.dataset.i = o.i;
     b.onclick = () => { $$('.opt', wrap).forEach(x => { x.classList.remove('sel'); x.setAttribute('aria-checked', 'false'); }); b.classList.add('sel'); b.setAttribute('aria-checked', 'true'); sel = o.i; }; wrap.append(b); });
   return Activity({ how: HOW.mcq, ...cfg }, wrap, {
+    clue: () => { const hint = cfg.wrongHints?.[sel]; return hint ? { html: hint, speech: hint } : null; },
     check: () => { if (sel === null) return null; const ok = sel === cfg.answer; $$('.opt', wrap).forEach(b => { if (+b.dataset.i === sel) b.classList.add(ok ? 'right' : 'wrong'); }); return res(ok ? 1 : 0, 1); },
     show: () => $$('.opt', wrap).forEach(b => { b.classList.toggle('sel', +b.dataset.i === cfg.answer); if (+b.dataset.i === cfg.answer) b.classList.add('right'); }),
     clear: () => $$('.opt', wrap).forEach(b => b.classList.remove('right', 'wrong')),
@@ -380,6 +383,13 @@ function Fill(cfg) {
   setTimeout(() => { $$('.blank', wrap).forEach(DnD.zone); DnD.zone(pool); });
   const blanks = () => $$('.blank', wrap);
   return Activity({ need: 'املأ جميع الفراغات أولًا.', how: HOW.fill, ...cfg }, wrap, {
+    clue: () => {
+      const index = blanks().findIndex(b => $('.dchip.wrong', b));
+      const hint = cfg.blankHints?.[index];
+      if (!hint) return null;
+      const message = `تلميح للفراغ ${AR(index + 1)}: ${hint}`;
+      return { html: message, speech: message };
+    },
     check: () => { if (blanks().some(b => !$('.dchip', b))) return null; let got = 0; blanks().forEach(b => { const c = $('.dchip', b); const g = c.dataset.w === b.dataset.w; c.classList.add(g ? 'right' : 'wrong'); if (g) got++; }); return res(got, blanks().length); },
     show: () => { chips.forEach(c => { c.classList.remove('right', 'wrong'); pool.append(c); }); blanks().forEach(b => { const c = chips.find(c => c.dataset.w === b.dataset.w && c.parentElement === pool); if (c) { b.append(c); c.classList.add('right'); } }); },
     clear: () => chips.forEach(c => { c.classList.remove('right'); if (c.classList.contains('wrong')) { c.classList.remove('wrong'); pool.append(c); } }),
@@ -437,6 +447,7 @@ function Situation(cfg) {
   });
   const ans = cfg.cards.findIndex(c => c.ok);
   return Activity({ how: HOW.situation, ...cfg }, wrap, {
+    clue: () => { const hint = cfg.cards[sel]?.wrongHint; return hint ? { html: hint, speech: hint } : null; },
     check: () => { if (sel === null) return null; const ok = sel === ans; $$('.sit-card', wrap)[sel].classList.add(ok ? 'right' : 'wrong'); return res(ok ? 1 : 0, 1); },
     show: () => $$('.sit-card', wrap).forEach((b, i) => { b.classList.toggle('sel', i === ans); if (i === ans) b.classList.add('right'); }),
     clear: () => $$('.sit-card', wrap).forEach(b => b.classList.remove('right', 'wrong')),
@@ -470,7 +481,7 @@ function SelfAssess(cfg) {
   $('.fin', box).onclick = () => {
     const n = $$('.crit input:checked', box).length, t = cfg.criteria.length;
     fb.className = 'feedback info show';
-    fb.innerHTML = `<b class="t">تقييمك الذاتي: ${AR(n)} من ${AR(t)} معايير</b>${n === t ? 'إجابتك مكتملة بحسب تقييمك. ' : 'أضف إلى إجابتك ما ينقصها من المعايير غير المحدّدة. '}هذه الإجابة لا تُصحَّح آليًّا؛ ستطّلع عليها المعلّم وتقيّمها.`;
+    fb.innerHTML = `<b class="t">تقييمك الذاتي: ${AR(n)} من ${AR(t)} معايير</b>${n === t ? 'إجابتك مكتملة بحسب تقييمك. ' : 'أضف إلى إجابتك ما ينقصها من المعايير غير المحدّدة. '}هذه الإجابة لا تُصحَّح آليًّا؛ سيطّلع عليها المعلّم ويقيّمها.`;
     if (n === t) { if (!cfg.noStar) award(cfg.id); box.classList.add('was-done'); if (cfg.objKey) objDone(cfg.objKey); }
     persist(); if (cfg.onDone && (!cfg.noStar || n === t)) cfg.onDone();
   };
@@ -605,9 +616,9 @@ function boot() {
   <header class="topbar">
     <a class="brand" href="#cover" onclick="go('cover',-1);return false"><span class="brand-mark">${ic('book') || '<i></i>'}</span><span>التربية الإسلامية<small>الصف الثالث الابتدائي • الفصل الدراسي الأول</small></span></a>
     <span class="grow"></span>
-    <button class="tb-btn" onclick="go('toc')">${ic('toc')}<span class="lbl">الفهرس</span></button>
-    <button class="tb-btn" onclick="go('glossary')">${ic('glossary')}<span class="lbl">كشّاف المصطلحات</span></button>
-    <button class="tb-btn" id="muteBtn" aria-pressed="false">${ic('sound')}<span class="lbl">الصوت</span></button>
+    <button class="tb-btn" aria-label="فهرس الحقيبة" onclick="go('toc')">${ic('toc')}<span class="lbl">فهرس الحقيبة</span></button>
+    <button class="tb-btn" aria-label="كشّاف المصطلحات" onclick="go('glossary')">${ic('glossary')}<span class="lbl">كشّاف المصطلحات</span></button>
+    <button class="tb-btn" id="muteBtn" aria-label="كتم الصوت" aria-pressed="false">${ic('sound')}<span class="lbl">الصوت</span></button>
     <span class="tb-btn stars-pill" title="نجومي">${ic('star') || '<i class="star-css"></i>'}<b id="starCount">٠</b></span>
   </header>
   <main class="book" id="book"></main>
