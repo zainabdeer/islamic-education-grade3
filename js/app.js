@@ -77,7 +77,7 @@ const SFX = {
   },
   ok() { this.tone(660, .18, .06); this.tone(880, .25, .06, 'sine', .12); },
   no() { this.tone(260, .22, .05, 'triangle'); },
-  /* لحنٌ قصير هادئ بطابع شرقيّ (مقام الحجاز على «ري») لافتتاحية الكتاب القصصي:
+  /* لحنٌ قصير هادئ بطابع شرقيّ (مقام الحجاز على ري) لافتتاحية الكتاب القصصي:
      نغمة قرار خافتة + نقرات وتريّة ناعمة + دفّ خفيف. يُولَّد في المتصفّح بلا ملفّات، ويخفت عند بدء الراوي. */
   tune() {
     const c = this.c(); if (!c || Audio2.muted || REDUCED) return; if (c.state === 'suspended') c.resume();
@@ -308,7 +308,7 @@ function Activity(cfg, bodyEl, api) {
       const clue = api.clue?.();
       const guidance = clue ? `<span class="back">${clue.html || ''}</span>` : (cfg.back ? `<span class="back">${cfg.back}</span>` : '');
       fb.className = 'feedback bad show'; fb.innerHTML = `<b class="t">${r.got > 0 && r.total > 1 ? 'إجابتك صحيحة جزئيًّا' : 'الإجابة غير صحيحة'}</b>${part}${cfg.whyWrong || 'راجع العلامات الحمراء، ثم حاول مرة أخرى.'}${guidance}`;
-      rs.hidden = sh.hidden = false; Qabas.say(clue?.speech || 'لا بأس! انظر إلى العلامات الحمراء، ثم اضغط «حاول مرة أخرى».', 'think', 7500);
+      rs.hidden = sh.hidden = false; Qabas.say(clue?.speech || 'لا بأس! انظر إلى العلامات الحمراء، ثم اضغط حاول مرة أخرى.', 'think', 7500);
     }
   };
   rs.onclick = () => { if (box.dataset.state === 'revealed') api.reset(); else api.clear(); state('answering'); fb.className = 'feedback'; rs.hidden = sh.hidden = true; };
@@ -321,15 +321,15 @@ function Activity(cfg, bodyEl, api) {
 /* اختيار إجابة واحدة */
 /* ماذا يفعل الطالب في كلّ نوع من الأنشطة: يقولها قَبَس حين يظهر النشاط */
 const HOW = {
-  mcq: 'اقرأ السؤال، واختر إجابةً واحدة، ثم اضغط «تحقّق من إجابتي».',
-  multi: 'اختر كلّ الإجابات الصحيحة، ثم اضغط «تحقّق من إجابتي».',
+  mcq: 'اقرأ السؤال، واختر إجابةً واحدة، ثم اضغط تحقّق من إجابتي.',
+  multi: 'اختر كلّ الإجابات الصحيحة، ثم اضغط تحقّق من إجابتي.',
   sort: 'اسحب كلّ بطاقة إلى الصندوق المناسب، أو اضغط البطاقة ثم الصندوق.',
   fill: 'اسحب كلّ كلمة إلى الفراغ المناسب، أو اضغط الكلمة ثم الفراغ.',
-  order: 'رتّب البطاقات: اسحبها أو استخدم السهمين، ثم اضغط «تحقّق من إجابتي».',
+  order: 'رتّب البطاقات: اسحبها أو استخدم السهمين، ثم اضغط تحقّق من إجابتي.',
   match: 'اضغط كلمةً من العمود الأول، ثم اضغط ما يناسبها في العمود الثاني.',
   situation: 'انظر إلى الصور، واضغط الصورة التي فيها التصرّف الصحيح.',
-  self: 'اكتب إجابتك في المربّع، ثم اضغط «قارن إجابتك بنموذج الإجابة».',
-  challenge: 'أجب عن أجزاء التحدّي كلّها بالترتيب، ثم اضغط «سلّم المهمة».',
+  self: 'اكتب إجابتك في المربّع، ثم اضغط قارن إجابتك بنموذج الإجابة.',
+  challenge: 'أجب عن أجزاء التحدّي كلّها بالترتيب، ثم اضغط سلّم المهمة.',
 };
 function MCQ(cfg) {
   const opts = cfg.noShuffle ? cfg.options.map((t, i) => ({ t, i })) : shuffle(cfg.options.map((t, i) => ({ t, i })));
@@ -496,9 +496,9 @@ function TeacherCard(cfg) {
     <div class="tc-student"><div class="tc-tag">للطلاب • ${cfg.tag || 'نشاط جماعي'}</div><h3>${cfg.title}</h3><div class="tc-steps">${cfg.steps.map((s, i) => `<div class="tc-step"><span>${AR(i + 1)}</span><p>${s}</p></div>`).join('')}</div></div>
     <aside class="tc-teacher"><div class="tc-head"><span class="tc-tag t">ملاحظات المعلّم</span><button class="tc-toggle" aria-expanded="true">إخفاء</button></div>
       <div class="tc-body"><div class="tc-note"><b>ملاحظة إرشادية</b>${cfg.note}</div>
-      <div class="tc-crit"><b>معايير التقييم</b><p class="tc-hint">اضغطي على المعيار عند تحقّقه لدى المجموعة.</p>
+      <div class="tc-crit"><b>معايير التقييم</b><p class="tc-hint">اضغط على المعيار عند تحقّقه لدى المجموعة.</p>
         ${cfg.criteria.map((c, i) => `<button class="tc-c ${st[i] ? 'on' : ''}" data-i="${i}" aria-pressed="${!!st[i]}"><span class="tick"></span><span>${c}</span></button>`).join('')}
-        <div class="tc-sum"></div><button class="btn ghost small tc-reset">مجموعة جديدة: امسحي العلامات</button></div></div></aside></section>`);
+        <div class="tc-sum"></div><button class="btn ghost small tc-reset">مجموعة جديدة: امسح العلامات</button></div></div></aside></section>`);
   const sum = () => { const n = $$('.tc-c.on', box).length; $('.tc-sum', box).textContent = `تحقّق ${AR(n)} من ${AR(cfg.criteria.length)} معايير`; Store.d.crit[k] = $$('.tc-c', box).map(b => b.classList.contains('on')); Store.save(); };
   $$('.tc-c', box).forEach(b => b.onclick = () => { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); sum(); });
   $('.tc-reset', box).onclick = () => { $$('.tc-c', box).forEach(b => { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); }); sum(); };
@@ -569,7 +569,12 @@ function pageIndex(id) { return PAGES.findIndex(p => p.id === id); }
 function go(i, dir = 1) {
   if (typeof i === 'string') i = pageIndex(i);
   if (i < 0 || i >= PAGES.length || turning) return;
-  Audio2.stop(); $$('body > .modal').forEach(m => m.remove()); $('.pop-term') && $('.pop-term').classList.remove('show');
+  if (['l1-group', 'l1-sum', 'l1-enrich'].includes(PAGES[i].id) && ![1, 2, 3].every(k => Store.d.stars['l1f' + k])) {
+    toast('أكمل أنشطة الأبواب الثلاثة أولًا.');
+    i = pageIndex('l1-gates');
+    if (cur === i && $('#book .page')) { history.replaceState(null, '', '#l1-gates'); return; }
+  }
+  Audio2.stop(); $('body > .modal').forEach(m => m.remove()); $('.pop-term') && $('.pop-term').classList.remove('show');
   const book = $('#book'), old = $('.page', book), first = !old;
   window.scrollTo(0, 0);
   cur = i; const P = PAGES[i];

@@ -40,9 +40,9 @@ const LESSONS = {
   2: { title: 'سُورةُ المَسَد', domain: 'المجال الثاني: السيرة النبوية', mode: 'كتابٌ قصصيّ مصوّر ومِحراب التلاوة', ic: 'quran', img: ['img/l2_cover.webp', 'img/l2_p4.webp'], first: 'l2-open', tone: 'honey',
     obj: ['أن يشرحَ التلميذُ سببَ نزول سورة المسد في جملتين أو ثلاث.', 'أن يتلوَ التلميذُ آياتِ سورة المسد الخمس من حفظه، مراعيًا صحّة النطق والوقف عند نهايات الآيات.', 'أن يفسّرَ التلميذُ ثلاث مفرداتٍ من سورة المسد، ويلخّصَ معناها العامّ بجملةٍ من صياغته.'] },
   3: { title: 'الهِجْرةُ إلى الحَبَشة', domain: 'المجال الثاني: السيرة النبوية', mode: 'رحلةٌ على الخريطة وجواز سفر المهاجر', ic: 'ship', img: ['img/l3_cover.webp', 'img/l3_st5.webp'], first: 'l3-open', tone: 'sage',
-    obj: ['أن يرتّبَ التلميذُ الأحداثَ الرئيسة للهجرة إلى الحبشة وفق تسلسلها الزمني.', 'أن يذكرَ التلميذُ سببَ الهجرة إلى الحبشة ويصفَ موقفَ النجاشيّ من المسلمين.', 'أن يستخلصَ التلميذُ عبرةً واحدةً من الهجرة إلى الحبشة ويذكرَ موقفًا من الرحلة يدلّ عليها.'] },
+    obj: ['أن يرتّبَ التلميذُ الأحداثَ الرئيسة للهجرة إلى الحبشة وفق تسلسلها الزمني.', 'أن يذكرَ التلميذُ سببَ الهجرة إلى الحبشة ويصفَ موقفَ النجاشيّ من المسلمين.'] },
   4: { title: 'تقديرُ الكبير', domain: 'المجال الثالث: الأخلاق والتهذيب', mode: 'مسرح الدُّمى', ic: 'theatre', img: ['img/l4_cover.webp', 'img/l4_stage.webp'], first: 'l4-open', tone: 'slate',
-    obj: ['أن يعدّدَ التلميذُ ثلاثةَ مظاهرَ لتقدير الكبير.', 'أن يميّزَ التلميذُ بين التصرّف الصحيح والخاطئ في مواقف مصوّرة من مسرح الدُّمى.', 'أن يكتبَ التلميذُ حديثَ توقير الكبير كاملًا من حفظه.', 'أن يقترحَ التلميذُ تصرّفًا يُظهر تقدير الكبير في موقفٍ يوميّ، ويشرحَ صلته بالحديث الشريف.'] },
+    obj: ['أن يعدّدَ التلميذُ ثلاثةَ مظاهرَ لتقدير الكبير.', 'أن يميّزَ التلميذُ بين التصرّف الصحيح والخاطئ في مواقف مصوّرة من مسرح الدُّمى.', 'أن يُسمّعَ التلميذُ حديثَ توقير الكبير من حفظه، ويطبّقَ معناه في موقف يوميّ.'] },
 };
 const limg = (n) => pickImg(...LESSONS[n].img);
 function objBlock(n) { return `<ol class="objectives">${LESSONS[n].obj.map((o, i) => `<li class="obj ${Store.d.obj['l' + n + 'o' + (i + 1)] ? 'ok' : ''}" data-obj="l${n}o${i + 1}"><span class="n">${AR(i + 1)}</span><span class="t">${o}</span><span class="done" aria-label="تحقّق"></span></li>`).join('')}</ol>`; }
@@ -83,16 +83,16 @@ function buildPages() {
       </div></div>`;
   } });
   /* ---------- الترحيب ---------- */
-  P.push({ id: 'welcome', title: 'مرحبًا بك', tip: 'اضغط زرّ الصوت لتسمعني، ثم اقرأ كيف تستخدم الموقع واضغط «التالي».', pose: 'wave', render: (el) => {
+  P.push({ id: 'welcome', title: 'مرحبًا بك', tip: 'اضغط زرّ الصوت لتسمعني، ثم اقرأ كيف تستخدم الموقع واضغط التالي.', pose: 'wave', render: (el) => {
     /* كلّ تعليمة: شكل الزرّ كما يظهر في الموقع + ماذا يفعل */
     const guide = [
       [`<span class="say">${ic('sound') || '<i class="bars"><b></b><b></b><b></b></i>'}</span>`, 'أستمع', 'أضغط زرّ الصوت لأسمع الراوي، وأضغطه مرّة أخرى لأوقفه.'],
       ['<span class="btn primary small">تحقّق من إجابتي</span>', 'أتحقّق', 'بعد كلّ نشاط أضغط هذا الزرّ لأعرف هل إجابتي صحيحة.'],
-      ['<span class="btn ghost small">حاول مرة أخرى</span>', 'أستفيد من التلميح', 'إذا أخطأتُ، أقرأ التلميح، ثم أضغط «حاول مرة أخرى».'],
+      ['<span class="btn ghost small">حاول مرة أخرى</span>', 'أستفيد من التلميح', 'إذا أخطأتُ، أقرأ التلميح، ثم أضغط <strong>حاول مرة أخرى</strong>.'],
       [`<span class="tb-btn stars-pill">${ic('star') || '<i class="star-css"></i>'}<b>٣</b></span>`, 'أجمع النجوم', 'أحصل على نجمة عن كلّ نشاط أُنجزه إنجازًا صحيحًا.'],
       ['<span class="term">الهِجْرة</span>', 'أعرف المعنى', 'الكلمة الملوّنة التي تحتها نقاط أضغطها فيظهر معناها.'],
-      ['<span class="g-nav"><span class="nav-btn prev"><span class="arr">→</span></span><span class="nav-btn next"><span class="arr">←</span></span></span>', 'أقلّب الصفحات', 'زرّا «التالي» و«السابق» في الأسفل، أو أسهم لوحة المفاتيح.'],
-      [`<span class="tb-btn">${ic('toc')}<span>فهرس الحقيبة</span></span>`, 'أنتقل إلى درس', 'من «فهرس الحقيبة» في الأعلى أختار أيّ درس أريده.'],
+      ['<span class="g-nav"><span class="nav-btn prev"><span class="arr">→</span></span><span class="nav-btn next"><span class="arr">←</span></span></span>', 'أقلّب الصفحات', 'زرّا التالي والسابق في الأسفل، أو أسهم لوحة المفاتيح.'],
+      [`<span class="tb-btn">${ic('toc')}<span>فهرس الحقيبة</span></span>`, 'أنتقل إلى درس', 'من فهرس الحقيبة في الأعلى أختار أيّ درس أريده.'],
       [`<img class="g-lantern" src="${LANTERN('point')}" alt="">`, 'قَبَس يرشدني', 'أضغطه ليكلّمني، وأسحبه إلى أيّ طرفٍ من الشاشة.']];
     el.innerHTML = `<div class="welcome"><div class="wl-lantern"><img src="${LANTERN('wave')}" alt="قَبَس"></div>
       <div><h1>أهلًا بك يا صديقي</h1>
@@ -128,12 +128,12 @@ function buildPages() {
         <div class="sum-card tone-honey">${ic('quran')}<h3>سورة المسد</h3><p>نزلت في أبي لهب الذي آذى النبيَّ ${SAW}، فصبر النبيّ ${SAW}، وكانت عاقبةُ المعادي الخسارةَ والنار.</p></div>
         <div class="sum-card tone-sage">${ic('ship')}<h3>الهجرة إلى الحبشة</h3><p>هاجر المسلمون مرّتين فرارًا بدينهم، فأكرمهم النجاشيّ لحسن أخلاقهم، وتعلّمنا الصبر والثبات على الحقّ.</p></div>
         <div class="sum-card tone-slate">${ic('theatre')}<h3>تقدير الكبير</h3><p>أبادر الكبيرَ بالسلام، وأدعوه بأحبّ الأسماء، ولا أرفع صوتي عليه، وأقوم ليجلس، وأستمع إليه.</p></div></div>
-      <div class="cert mt2"><div class="cert-seal">${ic('medal')}</div><h2>شهادة إتمام الحقيبة</h2>
+      ${Object.values(ACT_IDS).every(ids => ids.every(id => Store.d.stars[id])) ? `<div class="cert mt2"><div class="cert-seal">${ic('medal')}</div><h2>شهادة إتمام الحقيبة</h2>
         <p>تُمنح هذه الشهادة للطالب / الطالبة</p><input id="certName" placeholder="اكتب اسمك هنا" value="${Store.d.name || ''}">
         <p class="mt">لإتمامه دروسَ التربية الإسلامية للصفّ الثالث (الفصل الأول)، وجمعه <b id="certStars">${AR(s)}</b> نجمة.</p>
         <p class="cert-h">قال رسول الله ${SAW}: ليس منّا مَن لم يرحمْ صغيرَنا ويُوقّرْ كبيرَنا.</p>
-        <div class="row" style="justify-content:center"><button class="btn honey" onclick="window.print()">${ic('print')}اطبع الشهادة</button><button class="btn ghost" onclick="go('toc')">العودة إلى الفهرس</button></div></div>`;
-    const inp = $('#certName', el); inp.oninput = () => { Store.d.name = inp.value; Store.save(); };
+        <div class="row" style="justify-content:center"><button class="btn honey" onclick="window.print()">${ic('print')}اطبع الشهادة</button><button class="btn ghost" onclick="go('toc')">العودة إلى الفهرس</button></div></div>` : `<div class="card mt2"><strong>شهادة الإتمام</strong><p>أكمل أنشطة الدروس الأربعة لفتح شهادتك.</p><button class="btn ghost" onclick="go('toc')">فهرس الحقيبة</button></div>`}`;
+    const inp = $('#certName', el); if (inp) inp.oninput = () => { Store.d.name = inp.value; Store.save(); };
     if (s >= 10) setTimeout(confetti, 700);
   } });
   /* ---------- الكشّاف ---------- */

@@ -55,9 +55,9 @@ function setPose(p, who, pose, flip) {
 function chairEl() { const c = pickImg('img/pp/chair.webp'); return h(`<div class="prop chair">${c ? `<img src="${c}" alt="كرسي">` : '<i class="css-chair"><b></b><s></s><u></u></i>'}</div>`); }
 
 function L4(P) {
-  P.push({ id: 'l4-open', les: 4, section: 'الدرس ٤', title: 'تقدير الكبير', tip: 'المسرح جاهز! اضغط «هيّا نبدأ».', pose: 'point', render: opener(4) });
+  P.push({ id: 'l4-open', les: 4, section: 'الدرس ٤', title: 'تقدير الكبير', tip: 'المسرح جاهز! اضغط هيّا نبدأ.', pose: 'point', render: opener(4) });
 
-  P.push({ id: 'l4-theatre', les: 4, section: 'الدرس ٤', title: 'مسرح الدُّمى', tip: 'اضغط «ابدأ العرض»، وشاهد المسرحية جيّدًا، فسأسألك عن تصرّفات حَمَد.', pose: 'point', render: (el) => {
+  P.push({ id: 'l4-theatre', les: 4, section: 'الدرس ٤', title: 'مسرح الدُّمى', tip: 'اضغط ابدأ العرض، وشاهد المسرحية جيّدًا، فسأسألك عن تصرّفات حَمَد.', pose: 'point', render: (el) => {
     el.innerHTML = `${partTitle('theatre', 'مسرحُ الدُّمى: حَمَد والجدّ', 'شاهد، ولاحظ، وفكّر: كيف نُقدّر الكبير؟')}
       ${stageHTML(`<div class="speech" aria-live="polite"></div><span class="act-label"></span><div class="curtain l"></div><div class="curtain r"></div><div class="th-start"><button class="btn honey">ابدأ العرض</button></div>`)}
       <div class="th-ctrl"><button class="btn ghost small" id="rep">أعِد الفصل</button><button class="btn ghost small" id="skip">الجملة التالية</button><span class="acts-dots">${ACTS.map((a, i) => `<i data-i="${i}"></i>`).join('')}</span></div>
@@ -99,7 +99,7 @@ function L4(P) {
       endAct(i);
     };
     th._runAct = runAct; th._stage = stage; // للاختبار الآلي
-    /* نشاط لمسي: حين يقول حَمَد «تفضّل، اجلس مكاني» يسحب الطالبُ الكرسيَّ بنفسه إلى الجدّ */
+    /* نشاط لمسي: حين يقول حَمَد تفضّل، اجلس مكاني يسحب الطالبُ الكرسيَّ بنفسه إلى الجدّ */
     const CHAIR_TO = 34;
     const dragChair = (token) => new Promise(resolve => {
       const mark = h(`<span class="chair-target" style="left:${CHAIR_TO}%"></span>`); act.append(mark);
@@ -111,7 +111,7 @@ function L4(P) {
         if (ok) { chair.style.left = CHAIR_TO + '%'; SFX.ok(); Qabas.say('أحسنت! هكذا نُكرم الكبير ونُجلسه مكاننا.', 'cheer', 3500); }
         setTimeout(resolve, ok ? 900 : 0); };
       const watch = setInterval(() => { if (token !== run) finish(false); }, 300);
-      th._chairDone = () => finish(true); /* زرّ «الجملة التالية» يُكمل السحب تلقائيًّا */
+      th._chairDone = () => finish(true); /* زرّ الجملة التالية يُكمل السحب تلقائيًّا */
       chair.onpointerdown = (e) => { e.preventDefault(); on = true; chair.classList.add('dragging'); try { chair.setPointerCapture(e.pointerId); } catch (_) { } };
       chair.onpointermove = (e) => { if (on) chair.style.left = pct(e.clientX) + '%'; };
       chair.onpointerup = chair.onpointercancel = (e) => { if (!on) return; on = false; chair.classList.remove('dragging');
@@ -166,17 +166,13 @@ function L4(P) {
     $('#er1', er).onclick = () => { if (k < order.length) ws[order[k++]].classList.add('h'); if (k === order.length) { const fb = $('.feedback', er); fb.className = 'feedback info show'; fb.innerHTML = '<b class="t">اختفى الحديث كلّه</b>هل تستطيع قراءته الآن من حفظك؟ اضغط على أيّ كلمة لتظهر إن احتجت.'; } };
     $('#er0', er).onclick = () => { ws.forEach(w => w.classList.remove('h')); order = shuffle(ws.map((w, i) => i)); k = 0; $('.feedback', er).className = 'feedback'; };
     ws.forEach(w => w.onclick = () => w.classList.toggle('h'));
-    el.append(Graded({ id: 'l4f3', obj: 3, objKey: 'l4o3', title: 'أحفظ حديث توقير الكبير', levels: [
+    el.append(Graded({ id: 'l4f3', obj: 3, objKey: 'l4o3', title: 'أحفظ حديث توقير الكبير وأطبّقه', levels: [
       { t: MCQ, q: 'أكمل الحديث: ليسَ منّا مَن لم يرحمْ صغيرَنا و…', options: ['يُوقّرْ كبيرَنا', 'يُحبَّ أصدقاءَنا', 'يزُرْ جيرانَنا'], answer: 0,
         why: 'قال رسول الله ﷺ: ليسَ منّا مَن لم يرحمْ صغيرَنا ويُوقّرْ كبيرَنا.', back: 'استمع إلى الحديث مرّة أخرى.' },
       { t: Order, q: 'رتّب أجزاء الحديث الشريف من حفظك.', items: ['ليسَ منّا', 'مَن لم يرحمْ', 'صغيرَنا', 'ويُوقّرْ كبيرَنا'],
         why: 'قال رسول الله ﷺ: ليسَ منّا مَن لم يرحمْ صغيرَنا ويُوقّرْ كبيرَنا. رواه الترمذي.', back: 'استخدم نشاط المحو التدريجي لتحفظ الحديث.' },
-      { t: SelfAssess, q: 'أخفِ الحديث في نشاط المحو، ثم اكتب حديث توقير الكبير كاملًا من حفظك.', sub: 'قارن إجابتك بالنموذج، ثم راجعها مع المعلّم.', model: 'قال رسول الله ﷺ: ليسَ منّا مَن لم يرحمْ صغيرَنا ويُوقّرْ كبيرَنا.', criteria: ['كتبتُ الحديث كاملًا من حفظي.', 'كتبتُ كلمات الحديث بالترتيب الصحيح.'] },
+      { t: SelfAssess, q: 'أخفِ الحديث في نشاط المحو، ثم سمّعه لمعلّمك واكتب موقفًا تطبّق فيه معناه.', sub: 'قارن إجابتك بالنموذج، ثم راجعها مع المعلّم.', model: 'قال رسول الله ﷺ: ليسَ منّا مَن لم يرحمْ صغيرَنا ويُوقّرْ كبيرَنا.', criteria: ['سمّعتُ الحديث كاملًا من حفظي.', 'كتبتُ موقفًا يوضّح توقير الكبير.'] },
     ] }));
-    el.append(SelfAssess({ id: 'l4-apply-hadith', obj: 4, objKey: 'l4o4', noStar: true,
-      q: 'رأيتَ رجلًا كبيرًا في السنّ واقفًا في الحافلة. ماذا ستفعل؟ وكيف يوافق تصرّفك حديث توقير الكبير؟',
-      model: 'أعرض عليه مقعدي بأدب. فهذا تقديرٌ للكبير كما علّمنا النبيّ ﷺ في قوله: ويُوقّرْ كبيرَنا.',
-      criteria: ['اقترحتُ تصرّفًا مناسبًا للموقف.', 'شرحتُ كيف يدلّ تصرّفي على توقير الكبير الوارد في الحديث.'] }));
   } });
 
   P.push({ id: 'l4-sum', les: 4, section: 'الدرس ٤', title: 'التقويم الختامي', tip: 'سؤال واحد يلخّص الدرس.', pose: 'think', render: (el) => {
