@@ -41,7 +41,7 @@ function L2(P) {
         <div class="sb-nav"><button class="btn ghost small sb-prev">الصفحة السابقة</button><span class="sb-no"></span><button class="btn primary sb-next">اقلب الصفحة <span class="arr">←</span></button></div></div>
       <div class="sb-after"></div>`;
     const book = $('.sbook', el), pr = $('.pg.pr', el), pl = $('.pg.pl', el); let k = 0, busy = false; const seen = new Set([0]);
-    const art = (i) => { const s = STORY[i]; const src = pickImg(...s.img); return src; };
+    const art = (i) => { const s = STORY[i]; return s.cover ? COVER_ART : pickImg(...s.img); };
     const rightHTML = (i) => { const s = STORY[i]; const src = art(i);
       if (s.sura) return `<div class="pg-art sura-art">${src ? `<img src="${src}" alt="">` : ''}<div class="sura-glow"><span>سورة</span><b>المَسَد</b><small>مكّيّة • خمسُ آيات</small></div></div>`;
       return `<div class="pg-art">${src ? `<img src="${src}" alt="">` : ''}${s.cap ? `<span class="pg-cap">${s.cap}</span>` : ''}${s.thorns ? '<span class="thorn-layer"></span>' : ''}</div>`; };
@@ -76,13 +76,13 @@ function L2(P) {
     $('.sb-prev', el).onclick = () => turn(k - 1);
     $('.sb-next', el).onclick = () => { if (k < STORY.length - 1) turn(k + 1); else finish(); };
     let sx = null; book.addEventListener('pointerdown', e => sx = e.clientX); book.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 60) turn(dx > 0 ? k + 1 : k - 1); });
-    const COVER_ART = 'img/l2_cover_book.webp'; /* رسمة الغلاف (Gemini) بأسلوب رسومات الكتاب */
+    const COVER_ART = 'img/safa-story-cover.png'; /* رسمة الغلاف بأسلوب رسومات الكتاب */
     /* افتتاحية: الكتاب مغلقٌ يأتي بنفسه مع لحنٍ هادئ، ثم ينفتح غلافه على أوّل صفحة من القصّة */
     const intro = () => {
       const cover = STORY[0];
       book.classList.add('intro', 'closed'); busy = true;
       pl.innerHTML = leftHTML(1); pr.innerHTML = rightHTML(1); k = 1;
-      const leaf = h(`<div class="leaf fwd sb-cover"><div class="face front">${has(COVER_ART) ? `<img class="sbc-art" src="${COVER_ART}" alt="غلاف كتاب قصّة سورة المسد">` : ''}<b class="sbc-title">${cover.title}</b></div><div class="face back pg pr">${rightHTML(1)}</div></div>`);
+      const leaf = h(`<div class="leaf fwd sb-cover"><div class="face front"><img class="sbc-art" src="${COVER_ART}" alt="جبل الصفا وبيوت مكة القديمة عند الشروق"><b class="sbc-title">${cover.title}</b></div><div class="face back pg pr">${rightHTML(1)}</div></div>`);
       $('.spread', book).append(leaf);
       $('.sb-prev', el).disabled = true; $('.sb-no', el).textContent = '';
       SFX.tune();
@@ -174,7 +174,7 @@ function L2(P) {
   /* ---------- المعاني ---------- */
   P.push({ id: 'l2-meanings', les: 2, section: 'الدرس ٢', title: 'معاني الكلمات', tip: 'اقلب البطاقة لترى معنى الكلمة.', pose: 'point', render: (el) => {
     const W = [['تَبَّتْ', 'هلكت، أو خسرت', 'l2_m1', 1], ['مَآ أَغْنَىٰ عَنْهُ', 'ما دفع العذابَ عنه', 'l2_m2', 2], ['سَيَصْلَىٰ نَارًۭا', 'سيدخلها، أو يُقاسي حرَّها', 'l2_m3', 3], ['جِيدِهَا', 'عُنُقُها', 'l2_m4', 5], ['مِّن مَّسَدٍۭ', 'من ليف؛ ممّا يُفتَل قويًّا من الحبال', 'l2_m5', 5]];
-    el.innerHTML = `${partTitle('glossary', 'أتعرّفُ معانيَ الكلمات في السورة', 'الهدف الثالث: المعاني والمعنى الإجمالي')}
+    el.innerHTML = `${partTitle('glossary', 'أتعرّفُ معانيَ الكلمات في السورة', 'الهدف الثالث: تفسير المفردات')}
       <div class="flips">${W.map(([w, m, a, j], i) => `<div class="flip" data-i="${i}" tabindex="0"><div class="in"><div class="f"><span class="w">${w}</span><span class="tip">اضغط لترى المعنى</span></div>
         <div class="b"><span class="m">${m}</span><div class="row" style="justify-content:center">${sayBtn(a)}<button class="btn small ghost ay" data-j="${j}">الآية</button></div></div></div></div>`).join('')}</div>
       <div class="card tint-honey mt"><h3>المعنى الإجمالي</h3><p>خسر أبو لهب وهلك، ولم ينفعه مالُه ولا ما كسب، وسيدخل نارًا ذات لهب، وكذلك زوجتُه التي كانت تؤذي النبيّ ${SAW}، وفي عنقها حبلٌ من ليف.</p></div>
@@ -187,7 +187,7 @@ function L2(P) {
         why: 'جِيدِهَا: عنقها.', back: 'اقلب بطاقة جِيدِهَا.' },
       { t: Match, quranA: true, q: 'صِل كلَّ كلمة بمعناها: اضغط الكلمة، ثم اضغط معناها.', pairs: [['تَبَّتْ', 'هلكت، أو خسرت'], ['جِيدِهَا', 'عُنُقُها'], ['مِّن مَّسَدٍۭ', 'من ليفٍ يُفتَل قويًّا']],
         why: 'تبّت: هلكت أو خسرت • جيدها: عنقها • من مسد: من ليف يُفتل قويًّا.', back: 'اقلب بطاقات المعاني مرّة أخرى.' },
-      { t: SelfAssess, q: 'فسّر معاني تَبَّتْ، وجِيدِهَا، ومَسَدٍ، ثم لخّص المعنى العامّ للسورة بجملةٍ من صياغتك.', sub: 'اكتب إجابتك، ثم قارنها بالنموذج. يراجع المعلّم إجابتك.', model: 'تَبَّتْ: خسرت. جِيدِهَا: عُنُقُها. المَسَد: ليفٌ يُفتل منه الحبل. والمعنى العامّ: خسر أبو لهب وامرأتُه بسبب أذاهما للنبيّ ﷺ، ولم ينفع أبا لهب مالُه.', criteria: ['فسّرتُ المفردات الثلاث تفسيرًا صحيحًا.', 'لخّصتُ المعنى العامّ للسورة بجملةٍ من صياغتي.'] },
+      { t: SelfAssess, q: 'فسّر معاني تَبَّتْ، وجِيدِهَا، ومَسَدٍ بلغتك.', sub: 'اكتب إجابتك، ثم قارنها بالنموذج. يراجع المعلّم إجابتك.', model: 'تَبَّتْ: خسرت. جِيدِهَا: عُنُقُها. المَسَد: ليفٌ يُفتل منه الحبل.', criteria: ['فسّرتُ المفردات الثلاث تفسيرًا صحيحًا.'] },
     ] }));
   } });
 
