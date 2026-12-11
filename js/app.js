@@ -77,33 +77,42 @@ const SFX = {
   },
   ok() { this.tone(660, .18, .06); this.tone(880, .25, .06, 'sine', .12); },
   no() { this.tone(260, .22, .05, 'triangle'); },
-  /* لحنٌ قصير هادئ بطابع شرقيّ (مقام الحجاز على ري) لافتتاحية الكتاب القصصي:
-     نغمة قرار خافتة + نقرات وتريّة ناعمة + دفّ خفيف. يُولَّد في المتصفّح بلا ملفّات، ويخفت عند بدء الراوي. */
+  /* همهمة افتتاحية بلا كلمات، بجملة قصيرة على طابع البياتي. */
   tune() {
-    const c = this.c(); if (!c || Audio2.muted || REDUCED) return; if (c.state === 'suspended') c.resume();
+    const c = this.c();
+    if (!c || Audio2.muted || REDUCED) return;
     this.hush(true);
-    const t0 = c.currentTime + .05, out = c.createGain(); out.gain.setValueAtTime(.0001, t0); out.gain.exponentialRampToValueAtTime(.9, t0 + .6);
-    const rev = c.createConvolver(), rl = c.sampleRate * 2.2 | 0, ir = c.createBuffer(2, rl, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < rl; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / rl, 3.2); }
-    rev.buffer = ir; const wet = c.createGain(); wet.gain.value = .35; out.connect(c.destination); out.connect(rev).connect(wet).connect(c.destination);
-    this._mus = { out, end: t0 + 7.5 };
-    /* قرار: ري + لا منخفضتان */
-    [[73.42, .05], [110, .03]].forEach(([f, g]) => { const o = c.createOscillator(), lp = c.createBiquadFilter(), v = c.createGain(); o.type = 'triangle'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 500;
-      v.gain.setValueAtTime(.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + 1.2); v.gain.setValueAtTime(g, t0 + 5.6); v.gain.exponentialRampToValueAtTime(.0001, t0 + 7.4); o.connect(lp).connect(v).connect(out); o.start(t0); o.stop(t0 + 7.5); });
-    /* نقرة وتريّة (كاربلس-سترونغ) */
-    const pluck = (f, t, g = .16, dur = 1.6) => { const n = c.sampleRate * dur | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0), p = Math.round(c.sampleRate / f);
-      for (let i = 0; i < p; i++) d[i] = Math.random() * 2 - 1; for (let i = p; i < n; i++) d[i] = (d[i - p] + d[i - p + 1 < i ? i - p + 1 : i - p]) * .497;
-      const s = c.createBufferSource(), lp = c.createBiquadFilter(), v = c.createGain(); s.buffer = b; lp.type = 'lowpass'; lp.frequency.value = 2600; v.gain.value = g; s.connect(lp).connect(v).connect(out); s.start(t); };
-    /* مقام الحجاز على ري: ري مي♭ فا♯ صول لا سي♭ دو ري */
-    const N = { D: 293.66, Eb: 311.13, Fs: 369.99, G: 392, A: 440, Bb: 466.16, C: 523.25, D2: 587.33, A3: 220 };
-    const mel = [['D', 0, .5], ['Eb', .38], ['Fs', .76], ['G', 1.14], ['A', 1.52, .5], ['Bb', 2.1], ['A', 2.3], ['G', 2.68], ['Fs', 3.06], ['G', 3.44], ['A', 3.82, .45], ['Fs', 4.4], ['Eb', 4.78], ['D', 5.16, .6], ['A3', 5.16, .35], ['D2', 5.9, .25]];
-    mel.forEach(([k, t, d = 1]) => { pluck(N[k], t0 + .5 + t, .15 * (d > .9 ? 1 : d * 1.6), 1.8); if (d < .9 && k !== 'A3') pluck(N[k] * 2, t0 + .5 + t + .01, .05, 1.2); });
-    /* دفّ خفيف: دُم . تَك تَك */
-    const dum = (t, g = .22) => { const o = c.createOscillator(), v = c.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(55, t + .18); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(v).connect(out); o.start(t); o.stop(t + .32); };
-    const tek = (t, g = .06) => { const n = c.sampleRate * .08 | 0, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 4);
-      const s = c.createBufferSource(), bp = c.createBiquadFilter(), v = c.createGain(); s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = 3200; bp.Q.value = 1.2; v.gain.value = g; s.connect(bp).connect(v).connect(out); s.start(t); };
-    for (let bar = 0; bar < 4; bar++) { const b = t0 + .5 + bar * 1.52; dum(b); tek(b + .57); tek(b + .76); dum(b + 1.14, .14); tek(b + 1.33, .04); }
-    out.gain.setValueAtTime(.9, t0 + 6); out.gain.exponentialRampToValueAtTime(.0001, t0 + 7.5);
+    if (c.state === 'suspended') c.resume();
+    const start = c.currentTime + .04;
+    const out = c.createGain();
+    out.gain.value = .28;
+    out.connect(c.destination);
+    this._mus = { out, end: start + 3.15 };
+    const voice = c.createOscillator();
+    voice.type = 'sawtooth';
+    const envelope = c.createGain();
+    envelope.connect(out);
+    for (const [hz, level] of [[340, .46], [850, .18], [2250, .035]]) {
+      const resonance = c.createBiquadFilter();
+      resonance.type = 'bandpass';
+      resonance.frequency.value = hz;
+      resonance.Q.value = 3;
+      const mix = c.createGain();
+      mix.gain.value = level;
+      voice.connect(resonance).connect(mix).connect(envelope);
+    }
+    const phrase = [[0, 196], [.38, 213.7], [.77, 233.08], [1.18, 261.63], [1.52, 233.08], [1.86, 213.7], [2.21, 196]];
+    voice.frequency.setValueAtTime(196, start);
+    for (const [offset, hz] of phrase) {
+      voice.frequency.setTargetAtTime(hz, start + offset, .035);
+    }
+    envelope.gain.setValueAtTime(.0001, start);
+    envelope.gain.exponentialRampToValueAtTime(.85, start + .16);
+    envelope.gain.setValueAtTime(.85, start + 2.45);
+    envelope.gain.exponentialRampToValueAtTime(.0001, start + 3.1);
+    voice.onended = () => out.disconnect();
+    voice.start(start);
+    voice.stop(start + 3.15);
   },
   /* إخفات اللحن بنعومة (عند بدء الراوي أو مغادرة الصفحة) */
   hush(now) { const m = this._mus, c = this.ctx; if (!m || !c) return; this._mus = null; const t = c.currentTime; try { m.out.gain.cancelScheduledValues(t); m.out.gain.setValueAtTime(Math.max(m.out.gain.value, .0001), t); m.out.gain.exponentialRampToValueAtTime(.0001, t + (now ? .05 : 1.2)); setTimeout(() => m.out.disconnect(), now ? 100 : 1300); } catch (e) { } },
