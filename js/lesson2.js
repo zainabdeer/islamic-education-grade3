@@ -38,11 +38,12 @@ function L2(P) {
   P.push({ id: 'l2-story', les: 2, section: 'الدرس ٢', title: 'الكتاب القصصي', tip: 'شاهد الكتاب ينفتح، واستمع إلى الراوي، ثم اضغط اقلب الصفحة.', pose: 'read', render: (el) => {
     el.innerHTML = `${partTitle('quran', 'قصّةُ نزول سورة المسد', 'الهدف الأول: سبب النزول')}
       <div class="sbook-stage"><div class="sbook" dir="rtl"><div class="spread"><div class="pg pr"></div><div class="pg pl"></div><div class="spine"></div></div></div>
-        <div class="sb-nav"><button class="btn ghost small sb-prev">الصفحة السابقة</button><span class="sb-no"></span><button class="btn primary sb-next">اقلب الصفحة <span class="arr">←</span></button></div></div>
+        <div class="sb-nav"><button class="btn ghost small sb-prev">→ الصفحة السابقة</button><span class="sb-no"></span><button class="btn primary sb-next">اقلب الصفحة <span class="arr">←</span></button></div></div>
       <div class="sb-after"></div>`;
     const book = $('.sbook', el), pr = $('.pg.pr', el), pl = $('.pg.pl', el); let k = 0, busy = false; const seen = new Set([0]);
     const art = (i) => { const s = STORY[i]; return s.cover ? COVER_ART : pickImg(...s.img); };
     const rightHTML = (i) => { const s = STORY[i]; const src = art(i);
+      if (s.cover) return `<div class="pg-art"><img class="sbc-art" src="${src}" alt="جبل الصفا عند الشروق"><b class="sbc-title">${s.title}</b></div>`;
       if (s.sura) return `<div class="pg-art sura-art">${src ? `<img src="${src}" alt="">` : ''}<div class="sura-glow"><span>سورة</span><b>المَسَد</b><small>مكّيّة • خمسُ آيات</small></div></div>`;
       return `<div class="pg-art">${src ? `<img src="${src}" alt="">` : ''}${s.cap ? `<span class="pg-cap">${s.cap}</span>` : ''}${s.thorns ? '<span class="thorn-layer"></span>' : ''}</div>`; };
     const leftHTML = (i) => { const s = STORY[i];
